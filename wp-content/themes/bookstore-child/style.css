@@ -503,3 +503,28 @@ html.bs-lock, html.bs-lock body { overflow: hidden !important; }
   .bs-tile-actions .bs-link { display: none; }
   .bs-cp { padding: 13% 9% 9% 13%; }
 }
+
+/* =====================================================================
+   Fluid width: no centred max-width column. One gutter layer, scales with the screen.
+   ===================================================================== */
+:root { --bs-wrap: none; --bs-gutter: clamp(1rem, 2.6vw, 3rem); }
+.col-full, .storefront-full-width-content .col-full { max-width: none; width: 100%; padding-left: var(--bs-gutter); padding-right: var(--bs-gutter); box-sizing: border-box; }
+.col-full .col-full, .site-header .col-full.bs-header, .bs-header.col-full, .bs-home .col-full, .bs-nav .col-full, .col-full .bs-footer { padding-left: 0; padding-right: 0; }
+.woocommerce-account .site-main, .woocommerce-checkout .site-main, .woocommerce-cart .site-main { max-width: none; padding-left: 0; padding-right: 0; }
+.storefront-full-width-content.single-product div.product { max-width: none; padding-left: 0; padding-right: 0; }
+.single-product div.product { grid-template-columns: minmax(260px, 36%) 1fr; gap: clamp(2rem, 6vw, 6rem); }
+.bs-author, .bs-auth { margin-left: auto; margin-right: auto; }
+
+/* Wide screens: hero tile becomes text left, cover right */
+@media (min-width: 1000px) {
+  .bs-tile.is-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2rem, 5vw, 6rem); align-items: center; text-align: left; padding: clamp(3rem, 5vw, 5.5rem) clamp(2rem, 6vw, 7rem); }
+  .bs-tile.is-hero .bs-tile-text { max-width: 40rem; }
+  .bs-tile.is-hero h2 { font-size: clamp(3rem, 5.4vw, 5.6rem); }
+  .bs-tile.is-hero .bs-tile-sub { font-size: 1.25rem; }
+  .bs-tile.is-hero .bs-tile-actions { justify-content: flex-start; }
+  .bs-tile.is-hero .bs-tile-cover { width: min(100%, 360px); margin: 0 auto; justify-self: center; }
+  .bs-tile.is-hero:hover .bs-tile-cover { transform: translateY(-8px); }
+}
+@media (min-width: 900px) { .single-product div.product .images, .single-product div.product .woocommerce-product-gallery, .single-product div.product .bs-gallery { align-self: start; position: sticky; top: 7rem; } }
+@media (min-width: 900px) { .single-product div.product .bs-single-cover, .single-product div.product .woocommerce-product-gallery { align-self: start !important; grid-row: 1 / span 6; position: sticky; top: 7rem; } }
+.single-product div.product .bs-single-cover, .single-product div.product .woocommerce-product-gallery { position: relative !important; top: auto !important; }
