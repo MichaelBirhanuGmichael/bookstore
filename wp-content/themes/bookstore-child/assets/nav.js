@@ -1,0 +1,45 @@
+/* Instant feedback on navigation: progress bar + page skeleton the moment a link or form is used,
+   so the visitor never stares at a frozen button or the old page. */
+(function () {
+	var body = document.body;
+	var bar = document.createElement('div');
+	bar.className = 'bs-progress';
+	bar.setAttribute('aria-hidden', 'true');
+	body.appendChild(bar);
+	var sk = document.createElement('div');
+	sk.className = 'bs-skeleton';
+	sk.setAttribute('aria-hidden', 'true');
+	sk.innerHTML = '<div class="bs-sk-wrap"><i class="bs-sk bs-sk-title"></i><i class="bs-sk bs-sk-line"></i><i class="bs-sk bs-sk-line short"></i><div class="bs-sk-row"><i class="bs-sk bs-sk-card"></i><i class="bs-sk bs-sk-card"></i></div></div>';
+	body.appendChild(sk);
+
+	function start(el) {
+		body.classList.add('is-navigating');
+		if (el && el.classList) { el.classList.add('is-busy'); }
+	}
+	// Leaving the page can be cancelled (download, mailto, back button cache): always reset.
+	window.addEventListener('pageshow', function () {
+		body.classList.remove('is-navigating');
+		document.querySelectorAll('.is-busy').forEach(function (n) { n.classList.remove('is-busy'); });
+	});
+
+	document.addEventListener('click', function (e) {
+		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+		var a = e.target.closest && e.target.closest('a[href]');
+		if (!a || a.target === '_blank' || a.hasAttribute('download')) { return; }
+		var u;
+		try { u = new URL(a.href, location.href); } catch (_) { return; }
+		if (u.origin !== location.origin) { return; }
+		if (u.pathname === location.pathname && u.search === location.search) { return; } // same-page anchor
+		if (a.classList.contains('ajax_add_to_cart') || a.classList.contains('add_to_cart_button')) { a.classList.add('is-busy'); return; }
+		if (/\/wp-admin|\/wp-login|wp-json/.test(u.pathname)) { return; }
+		start(a);
+	}, true);
+
+	document.addEventListener('submit', function (e) {
+		if (e.defaultPrevented) { return; }
+		var f = e.target;
+		var btn = e.submitter || f.querySelector('button[type=submit], input[type=submit]');
+		start(btn);
+		if (btn) { setTimeout(function () { btn.setAttribute('aria-disabled', 'true'); }, 0); }
+	}, true);
+})();

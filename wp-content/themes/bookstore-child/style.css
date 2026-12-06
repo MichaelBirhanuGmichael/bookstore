@@ -319,3 +319,39 @@ mark.order-status { background: var(--bs-tile); color: var(--bs-ink); padding: .
 
 /* Account/cart/checkout pages share the site width */
 .woocommerce-account .site-main, .woocommerce-checkout .site-main, .woocommerce-cart .site-main { max-width: var(--bs-wrap); margin: 0 auto; padding: 0 1.5rem; box-sizing: border-box; }
+
+/* ---------- Focus: brand colour, keyboard only (replaces Storefront's purple) ---------- */
+a:focus, button:focus, input:focus, textarea:focus, select:focus, .input-text:focus { outline: none; background-color: transparent; }
+input:focus, textarea:focus, select:focus, .input-text:focus { background-color: #fff; }
+a:focus-visible, button:focus-visible, .button:focus-visible, summary:focus-visible { outline: 3px solid #b8862b; outline-offset: 3px; border-radius: 8px; background-color: transparent; }
+.button:focus, button:focus { background-color: var(--bs-accent); }
+.button:hover:focus, button:hover:focus { background-color: var(--bs-accent-dark); }
+
+/* ---------- Page-to-page smoothness ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+.site-header { view-transition-name: bs-header; }
+
+/* ---------- Instant feedback while the next page loads ---------- */
+.bs-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--bs-accent); z-index: 2000; opacity: 0; pointer-events: none; }
+body.is-navigating .bs-progress { opacity: 1; width: 92%; transition: width 6s cubic-bezier(.1, .7, .2, 1); }
+.is-busy { position: relative; color: transparent !important; pointer-events: none; }
+.is-busy::after { content: ""; position: absolute; width: 1.1rem; height: 1.1rem; left: calc(50% - .55rem); top: calc(50% - .55rem); border: 2px solid currentColor; border-color: #fff transparent #fff transparent; border-radius: 50%; animation: bs-spin .7s linear infinite; }
+a.is-busy:not(.button)::after { border-color: var(--bs-accent) transparent var(--bs-accent) transparent; }
+a.is-busy:not(.button) { color: inherit !important; opacity: .6; }
+a.is-busy:not(.button)::after { display: none; }
+@keyframes bs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { body.is-navigating .site-content::after, .is-busy::after { animation: none; } }
+
+.bs-skeleton { position: fixed; inset: 6.5rem 0 0 0; z-index: 40; background: var(--bs-bg); display: none; overflow: hidden; }
+body.is-navigating .bs-skeleton { display: block; animation: bs-in .15s .08s ease-out backwards; }
+.bs-sk-wrap { max-width: var(--bs-wrap); margin: 0 auto; padding: 3rem 1.5rem; }
+.bs-sk { display: block; border-radius: 14px; background: linear-gradient(100deg, var(--bs-tile) 30%, #f8f3ea 50%, var(--bs-tile) 70%) 0 0 / 200% 100%; animation: bs-shimmer 1.2s linear infinite; }
+.bs-sk-title { height: 3rem; width: min(26rem, 70%); margin-bottom: 1.5rem; }
+.bs-sk-line { height: 1rem; width: min(40rem, 90%); margin-bottom: .8rem; }
+.bs-sk-line.short { width: min(24rem, 60%); margin-bottom: 2.5rem; }
+.bs-sk-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+.bs-sk-card { height: 16rem; border-radius: 24px; }
+@keyframes bs-in { from { opacity: 0; } }
+@keyframes bs-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .bs-sk { animation: none; } }

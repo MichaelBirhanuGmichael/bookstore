@@ -170,3 +170,17 @@ add_filter( 'woocommerce_process_registration_errors', function ( $errors ) {
 	}
 	return $errors;
 } );
+
+/* ---------- Speed and feel ---------- */
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_script( 'bookstore-nav', get_stylesheet_directory_uri() . '/assets/nav.js', [], filemtime( get_stylesheet_directory() . '/assets/nav.js' ), [ 'in_footer' => true, 'strategy' => 'defer' ] );
+}, 30 );
+// Chrome prerenders a page when the visitor hovers a link, so the click is near-instant. Skip pages that depend on cart/login state.
+add_action( 'wp_head', function () {
+	$rules = [ 'prerender' => [ [ 'where' => [ 'and' => [
+		[ 'href_matches' => '/*' ],
+		[ 'not' => [ 'href_matches' => [ '/wp-admin/*', '/wp-login.php', '/cart/*', '/checkout/*', '/my-account/*', '/*\?*add-to-cart=*', '/*\?*remove_item=*', '/*logout*' ] ] ],
+		[ 'not' => [ 'selector_matches' => '[rel~=nofollow]' ] ],
+	] ], 'eagerness' => 'moderate' ] ] ];
+	echo '<script type="speculationrules">' . wp_json_encode( $rules ) . '</script>' . "\n";
+} );
