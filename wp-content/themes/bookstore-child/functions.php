@@ -124,11 +124,27 @@ add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
 
 /* ---------- Footer ---------- */
 add_action( 'storefront_footer', function () {
+	$acct = wc_get_page_permalink( 'myaccount' );
 	?>
 	<div class="col-full bs-footer">
-		<div><strong><?php bloginfo( 'name' ); ?></strong><p><?php echo esc_html( sprintf( __( 'Books by %s. Sold directly, with no middlemen.', 'bookstore' ), bookstore_author() ) ); ?></p></div>
-		<div class="bs-footer-links"><?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?><a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Cart', 'bookstore' ); ?></a></div>
-		<p class="bs-copy">&copy; <?php echo esc_html( gmdate( 'Y' ) . ' ' . get_bloginfo( 'name' ) ); ?></p>
+		<div class="bs-footer-brand">
+			<strong><?php bloginfo( 'name' ); ?></strong>
+			<p><?php echo esc_html( sprintf( __( 'Printed books by %s, delivered to your door anywhere in Ethiopia.', 'bookstore' ), bookstore_author() ) ); ?></p>
+		</div>
+		<nav class="bs-footer-col" aria-label="<?php esc_attr_e( 'Shop', 'bookstore' ); ?>">
+			<h2><?php esc_html_e( 'Shop', 'bookstore' ); ?></h2>
+			<?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
+		</nav>
+		<nav class="bs-footer-col" aria-label="<?php esc_attr_e( 'Your account', 'bookstore' ); ?>">
+			<h2><?php esc_html_e( 'Your account', 'bookstore' ); ?></h2>
+			<a href="<?php echo esc_url( $acct ); ?>"><?php esc_html_e( 'My account', 'bookstore' ); ?></a>
+			<a href="<?php echo esc_url( wc_get_endpoint_url( 'orders', '', $acct ) ); ?>"><?php esc_html_e( 'My orders', 'bookstore' ); ?></a>
+			<a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Cart', 'bookstore' ); ?></a>
+		</nav>
+		<div class="bs-footer-bar">
+			<span>&copy; <?php echo esc_html( gmdate( 'Y' ) . ' ' . get_bloginfo( 'name' ) ); ?></span>
+			<span><?php esc_html_e( 'Delivery across Ethiopia', 'bookstore' ); ?></span>
+		</div>
 	</div>
 	<?php
 }, 20 );

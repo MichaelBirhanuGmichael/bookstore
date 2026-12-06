@@ -911,3 +911,17 @@ form.checkout #order_review::before { content: "Order summary"; display: block; 
 #payment ul.payment_methods li { padding: 1rem 1.1rem; }
 .woocommerce-checkout .woocommerce-privacy-policy-text { margin: .3rem 0 1.1rem; }
 .woocommerce-checkout .woocommerce-privacy-policy-text p { margin: 0; }
+
+/* Footer: brand, two link columns, bottom bar */
+.bs-footer { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: 3.5rem; padding-bottom: 2rem; }
+.bs-footer-brand strong { display: block; font-size: 1.6rem; line-height: 1.15; }
+.bs-footer-brand p { margin: .8rem 0 0; max-width: 26rem; font-size: 1rem; line-height: 1.6; color: #cfc5b0; }
+.bs-footer-col { display: flex; flex-direction: column; gap: .7rem; }
+.bs-footer-col h2 { margin: 0 0 .35rem; font-family: var(--bs-sans, inherit); font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9d937e !important; }
+.bs-footer-col a { font-size: 1rem; width: fit-content; opacity: .92; transition: opacity .15s ease; }
+.bs-footer-col a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.bs-footer-bar { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1.4rem; border-top: 1px solid rgba(243, 236, 221, .14); font-size: .9rem; color: #9d937e; }
+@media (max-width: 760px) {
+  .bs-footer { grid-template-columns: 1fr 1fr; padding-top: 2.5rem; }
+  .bs-footer-brand { grid-column: 1 / -1; }
+}
