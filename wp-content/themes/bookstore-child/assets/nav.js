@@ -57,15 +57,21 @@
 	addEventListener('scroll', function () { requestAnimationFrame(setH); }, { passive: true });
 	addEventListener('resize', setH);
 
-	document.querySelectorAll('.woocommerce-notices-wrapper > *').forEach(function (n) {
-		n.classList.add('bs-toast');
-		var x = document.createElement('button');
-		x.type = 'button'; x.className = 'bs-toast-x'; x.setAttribute('aria-label', 'Dismiss');
-		x.innerHTML = '&times;';
-		x.addEventListener('click', function () { n.classList.add('is-gone'); });
-		n.appendChild(x);
-		if (!n.classList.contains('woocommerce-error')) { setTimeout(function () { n.classList.add('is-gone'); }, 6000); }
-	});
+	// Turn every notice into a dismissible toast, including ones WooCommerce adds later (cart updates, remove/undo).
+	function toasts() {
+		document.querySelectorAll('.woocommerce-notices-wrapper > *:not(.bs-toast)').forEach(function (n) {
+			n.classList.add('bs-toast');
+			n.setAttribute('role', n.classList.contains('woocommerce-error') ? 'alert' : 'status');
+			var x = document.createElement('button');
+			x.type = 'button'; x.className = 'bs-toast-x'; x.setAttribute('aria-label', 'Dismiss');
+			x.innerHTML = '&times;';
+			x.addEventListener('click', function () { n.classList.add('is-gone'); setTimeout(function () { n.remove(); }, 320); });
+			n.appendChild(x);
+			if (!n.classList.contains('woocommerce-error')) { setTimeout(function () { n.classList.add('is-gone'); setTimeout(function () { n.remove(); }, 320); }, 7000); }
+		});
+	}
+	toasts();
+	new MutationObserver(toasts).observe(document.body, { childList: true, subtree: true });
 })();
 
 /* Hamburger drawer */
