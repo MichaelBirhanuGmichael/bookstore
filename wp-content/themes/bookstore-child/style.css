@@ -595,3 +595,15 @@ html.bs-lock, html.bs-lock body { overflow: hidden !important; }
 .woocommerce-account .woocommerce-Address-title a.edit::before { display: none !important; }
 .woocommerce-account .woocommerce-Address-title a.edit::after { content: "Edit"; font: 600 .85rem/1 var(--bs-sans, inherit); }
 .woocommerce-account .woocommerce-Address address { text-align: left; font-style: normal; color: var(--bs-muted, #6b655c); }
+.woocommerce-account .woocommerce-Address-title a.edit::after { content: "Edit"; font-size: .85rem; font-weight: 600; line-height: 1; font-family: inherit; }
+.woocommerce-account .woocommerce-Address-title { display: flex !important; justify-content: space-between !important; align-items: center !important; text-align: left !important; }
+.woocommerce-account .woocommerce-Address-title h3 { text-align: left !important; flex: 1; }
+.woocommerce-account .woocommerce-Address address, .woocommerce-account .woocommerce-Address { text-align: left !important; }
+.woocommerce-account .woocommerce-Address-title a.edit { font-size: .82rem !important; font-weight: 600; line-height: 1.2; white-space: normal; text-align: center; max-width: 9rem; text-decoration: none; }
+.woocommerce-account .woocommerce-Address-title a.edit::after { content: none !important; }
+.woocommerce-account .woocommerce-Address-title h2 { text-align: left !important; flex: 1; margin: 0; font-size: 1.25rem; }
+.woocommerce-account .woocommerce-Address-title a.edit { text-indent: 0 !important; overflow: visible !important; width: auto !important; height: auto !important; position: static !important; float: none !important; }
+.woocommerce-account .woocommerce-Address-title { flex-direction: column !important; align-items: flex-start !important; gap: .6rem; padding: 0 !important; margin: 0 0 .8rem !important; }
+.woocommerce-account .woocommerce-Address-title h2 { padding: 0 !important; flex: none; }
+.woocommerce-account .woocommerce-Address-title a.edit { max-width: none; padding: .45rem 1rem; }
+.woocommerce-account .woocommerce-Address address, .woocommerce-account .woocommerce-Address > p { margin: 0; padding: 0; }
