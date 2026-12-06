@@ -40,6 +40,7 @@
 	document.addEventListener('submit', function (e) {
 		if (e.defaultPrevented) { return; }
 		var f = e.target;
+		if (f.matches && f.matches('.woocommerce-cart-form')) { return; } // quantity updates happen in place
 		var btn = e.submitter || f.querySelector('button[type=submit], input[type=submit]');
 		start(btn);
 		if (btn) { setTimeout(function () { btn.setAttribute('aria-disabled', 'true'); }, 0); }
@@ -143,3 +144,11 @@
 	document.body.addEventListener('updated_cart_totals', wrap);
 	new MutationObserver(wrap).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Cart: the removed book fades out the instant it is clicked; WooCommerce then refreshes the totals.
+document.addEventListener('click', function (e) {
+	var a = e.target.closest && e.target.closest('.woocommerce-cart-form a.remove');
+	if (!a) { return; }
+	var row = a.closest('tr.cart_item');
+	if (row) { row.classList.add('is-removing'); }
+}, true);
