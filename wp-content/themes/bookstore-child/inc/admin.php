@@ -118,31 +118,20 @@ function bookstore_dashboard_render() {
 	);
 	if ( null !== $bulk ) { $cards[] = array( __( 'Bulk requests', 'bookstore' ), $bulk, admin_url( 'edit.php?post_type=bulk_request' ), __( 'Waiting for a reply', 'bookstore' ), $bulk > 0 ); }
 	?>
-	<style>
-		#bookstore_overview .inside { margin: 0; padding: 0; }
-		.bs-dash { padding: 1.25rem 1.5rem 1.5rem; }
-		.bs-dash-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.25rem; }
-		.bs-dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .9rem; margin: 0 0 1.5rem; }
-		.bs-dash-card { display: block; padding: 1rem 1.1rem; background: #f6f4ef; border: 1px solid #e6e1d6; border-radius: 12px; text-decoration: none; color: #1e1912; transition: box-shadow .15s, transform .15s; }
-		.bs-dash-card:hover { box-shadow: 0 6px 18px rgba(30,25,18,.12); transform: translateY(-1px); color: #1e1912; }
-		.bs-dash-card.is-alert { background: #fbeeee; border-color: #e8c3c6; }
-		.bs-dash-card b { display: block; font-size: 2rem; line-height: 1.1; font-weight: 600; }
-		.bs-dash-card strong { display: block; margin-top: .25rem; font-size: 1rem; }
-		.bs-dash-card span { color: #6b655c; font-size: .85rem; }
-		.bs-dash h3 { margin: 0 0 .6rem; font-size: 1.05rem; }
-		.bs-dash table { width: 100%; border-collapse: collapse; }
-		.bs-dash td { padding: .65rem .25rem; border-top: 1px solid #ece8de; vertical-align: middle; }
-		.bs-pill { display: inline-block; padding: .15rem .65rem; border-radius: 999px; background: #ece8de; font-size: .8rem; }
-		.bs-pill.s-processing { background: #fbe3e5; color: #7b1f2c; }
-		.bs-pill.s-completed { background: #dcefe3; color: #24663f; }
-		.bs-dash-empty { color: #6b655c; padding: .5rem 0; }
-	</style>
 	<div class="bs-dash">
+		<?php
+		$hour  = (int) wp_date( 'G' );
+		$greet = $hour < 12 ? __( 'Good morning', 'bookstore' ) : ( $hour < 18 ? __( 'Good afternoon', 'bookstore' ) : __( 'Good evening', 'bookstore' ) );
+		$me    = wp_get_current_user();
+		$first = $me->first_name ?: $me->display_name;
+		?>
+		<div class="bs-dash-head">
+			<div><h2 class="bs-dash-hello"><?php echo esc_html( $greet . ', ' . $first ); ?></h2><p><?php esc_html_e( "Here is what is happening in your shop.", 'bookstore' ); ?></p></div>
 		<div class="bs-dash-actions">
 			<a class="button button-primary" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=product' ) ); ?>"><?php esc_html_e( 'Add a book', 'bookstore' ); ?></a>
 			<a class="button" href="<?php echo esc_url( $orders_url ); ?>"><?php esc_html_e( 'See all orders', 'bookstore' ); ?></a>
 			<a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View the shop', 'bookstore' ); ?></a>
-		</div>
+		</div></div>
 		<div class="bs-dash-cards">
 			<?php foreach ( $cards as $c ) : ?>
 				<a class="bs-dash-card<?php echo $c[4] ? ' is-alert' : ''; ?>" href="<?php echo esc_url( $c[2] ); ?>">
@@ -150,6 +139,7 @@ function bookstore_dashboard_render() {
 				</a>
 			<?php endforeach; ?>
 		</div>
+		<div class="bs-dash-panel">
 		<h3><?php esc_html_e( 'Latest orders', 'bookstore' ); ?></h3>
 		<?php
 		$recent = wc_get_orders( array( 'limit' => 6, 'orderby' => 'date', 'order' => 'DESC', 'type' => 'shop_order' ) );
@@ -170,6 +160,16 @@ function bookstore_dashboard_render() {
 			echo '</table>';
 		}
 		?>
+		</div>
 	</div>
 	<?php
 }
+
+/* ---------- Look: match the shop (cream, burgundy, Newsreader + Hanken Grotesk) ---------- */
+add_action( 'admin_enqueue_scripts', function () {
+	wp_enqueue_style( 'bookstore-admin', get_stylesheet_directory_uri() . '/assets/admin.css', array(), filemtime( get_stylesheet_directory() . '/assets/admin.css' ) );
+} );
+add_action( 'admin_menu', function () {
+	if ( bookstore_simple_admin() ) { remove_submenu_page( 'index.php', 'update-core.php' ); }
+}, 9998 );
+add_filter( 'admin_body_class', function ( $c ) { return bookstore_simple_admin() ? $c . ' bs-simple-admin' : $c; } );
