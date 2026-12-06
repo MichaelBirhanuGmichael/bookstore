@@ -11,8 +11,7 @@ $name   = $user->first_name ? $user->first_name : $user->display_name;
 $orders = wc_get_customer_order_count( $user->ID );
 $cards  = array(
 	array( 'orders', __( 'Orders', 'bookstore' ), $orders ? sprintf( _n( '%d order', '%d orders', $orders, 'bookstore' ), $orders ) : __( 'No orders yet', 'bookstore' ), __( 'Follow your deliveries and see past purchases.', 'bookstore' ) ),
-	array( 'edit-address', __( 'Addresses', 'bookstore' ), __( 'Delivery and billing', 'bookstore' ), __( 'Save where your books should arrive.', 'bookstore' ) ),
-	array( 'edit-account', __( 'Account details', 'bookstore' ), __( 'Name, email, password', 'bookstore' ), __( 'Keep your sign-in details up to date.', 'bookstore' ) ),
+	array( 'edit-account', __( 'Profile', 'bookstore' ), __( 'Details and delivery address', 'bookstore' ), __( 'Keep your phone and delivery address up to date.', 'bookstore' ) ),
 );
 ?>
 <div class="bs-dash">

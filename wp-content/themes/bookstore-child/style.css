@@ -607,3 +607,40 @@ html.bs-lock, html.bs-lock body { overflow: hidden !important; }
 .woocommerce-account .woocommerce-Address-title h2 { padding: 0 !important; flex: none; }
 .woocommerce-account .woocommerce-Address-title a.edit { max-width: none; padding: .45rem 1rem; }
 .woocommerce-account .woocommerce-Address address, .woocommerce-account .woocommerce-Address > p { margin: 0; padding: 0; }
+
+/* Account details form: two-column grid, phone before passwords, calm password card */
+.woocommerce-EditAccountForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; align-items: start; }
+.woocommerce-EditAccountForm::before, .woocommerce-EditAccountForm::after, .woocommerce-EditAccountForm .clear { display: none !important; }
+.woocommerce-EditAccountForm > p, .woocommerce-EditAccountForm > fieldset { margin: 0 !important; grid-column: 1 / -1; width: 100% !important; float: none !important; }
+.woocommerce-EditAccountForm > p.form-row-first, .woocommerce-EditAccountForm > p.woocommerce-form-row--first { grid-column: 1; }
+.woocommerce-EditAccountForm > p.form-row-last, .woocommerce-EditAccountForm > p.woocommerce-form-row--last { grid-column: 2; }
+.woocommerce-EditAccountForm > p:has(#bs_phone) { order: 4; }
+.woocommerce-EditAccountForm > fieldset { order: 5; }
+.woocommerce-EditAccountForm > p:has([name=save_account_details]), .woocommerce-EditAccountForm > p:last-child { order: 6; }
+.woocommerce-EditAccountForm em, .woocommerce-EditAccountForm span em { display: block; margin-top: .4rem; font-style: normal; font-size: .88rem; color: var(--bs-muted, #6b655c); }
+.woocommerce-EditAccountForm fieldset { border: 0; background: var(--bs-tile); border-radius: 22px; padding: 1.4rem 1.5rem 1.2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.woocommerce-EditAccountForm fieldset legend { position: static; float: none; grid-column: 1 / -1; width: auto; margin: 0 0 .2rem; padding: 0; background: transparent; font-family: var(--bs-serif, inherit); font-size: 1.25rem; font-weight: 500; display: block; }
+.woocommerce-EditAccountForm fieldset > p { margin: 0 !important; width: 100% !important; float: none !important; }
+.woocommerce-EditAccountForm fieldset label { font-size: .88rem; }
+@media (max-width: 1100px) { .woocommerce-EditAccountForm fieldset { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .woocommerce-EditAccountForm { grid-template-columns: 1fr; } .woocommerce-EditAccountForm > p.form-row-first, .woocommerce-EditAccountForm > p.form-row-last { grid-column: 1; } }
+
+/* Profile: stacked cards */
+.bs-profile { display: block !important; }
+.bs-pf-card { background: var(--bs-tile); border-radius: 24px; padding: clamp(1.2rem, 2.4vw, 1.9rem); margin: 0 0 1rem; }
+.bs-pf-card h2 { font-size: 1.35rem; margin: 0 0 1.1rem; letter-spacing: -.01em; }
+.bs-pf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.bs-pf-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.2rem; }
+.bs-pf-grid .form-row, .bs-pf-grid p { margin: 0 !important; width: 100% !important; float: none !important; padding: 0; }
+.bs-pf-wide { grid-column: 1 / -1; }
+.bs-pf-card label { display: block; font-size: .88rem; font-weight: 500; margin: 0 0 .4rem; }
+.bs-pf-card input.input-text, .bs-pf-card select { width: 100%; background: #fff; }
+.bs-pf-pw summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: var(--bs-serif, inherit); font-size: 1.35rem; }
+.bs-pf-pw summary::-webkit-details-marker { display: none; }
+.bs-pf-pw summary::after { content: "+"; font-family: inherit; font-size: 1.6rem; opacity: .5; margin-left: auto; }
+.bs-pf-pw[open] summary::after { content: "–"; }
+.bs-pf-sub { font-family: var(--bs-sans, inherit); font-size: .88rem; color: var(--bs-muted, #6b655c); order: 3; flex-basis: 100%; margin-top: .2rem; }
+.bs-pf-save { margin: 1.4rem 0 0; }
+@media (max-width: 900px) { .bs-pf-grid-3 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .bs-pf-grid { grid-template-columns: 1fr; } }
+.woocommerce-account .woocommerce-MyAccount-content:has(.bs-profile) { background: transparent; border: 0; box-shadow: none; padding: 0; }

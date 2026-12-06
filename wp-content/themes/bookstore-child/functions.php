@@ -302,8 +302,8 @@ add_filter( 'woocommerce_my_account_get_addresses', function ( $addresses ) {
 } );
 
 add_action( 'template_redirect', function () {
-	if ( is_account_page() && 'billing' === get_query_var( 'edit-address' ) ) {
-		wp_safe_redirect( wc_get_endpoint_url( 'edit-address', 'shipping', wc_get_page_permalink( 'myaccount' ) ) );
+	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'edit-address' ) ) {
+		wp_safe_redirect( wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) ) );
 		exit;
 	}
 } );
@@ -315,18 +315,6 @@ add_filter( 'gettext', function ( $text, $original, $domain ) {
 	}
 	return $text;
 }, 10, 3 );
-
-add_action( 'woocommerce_edit_account_form', function () {
-	$phone = get_user_meta( get_current_user_id(), 'billing_phone', true );
-	if ( isset( $_POST['bs_phone'] ) ) { $phone = wp_unslash( $_POST['bs_phone'] ); } // phpcs:ignore WordPress.Security.NonceVerification
-	?>
-	<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
-		<label for="bs_phone"><?php esc_html_e( 'Phone number', 'bookstore' ); ?>&nbsp;<span class="required">*</span></label>
-		<input type="tel" class="woocommerce-Input woocommerce-Input--text input-text" name="bs_phone" id="bs_phone" autocomplete="tel" inputmode="tel" placeholder="+251 9XX XXX XXX" value="<?php echo esc_attr( $phone ); ?>" />
-		<span><em><?php esc_html_e( 'We call this number if there is a problem delivering your order.', 'bookstore' ); ?></em></span>
-	</p>
-	<?php
-} );
 
 add_action( 'woocommerce_save_account_details_errors', function ( $errors ) {
 	// phpcs:ignore WordPress.Security.NonceVerification
@@ -343,3 +331,49 @@ add_action( 'woocommerce_save_account_details', function ( $user_id ) {
 	$phone = isset( $_POST['bs_phone'] ) ? bookstore_normalize_phone( wp_unslash( $_POST['bs_phone'] ) ) : '';
 	if ( $phone ) { update_user_meta( $user_id, 'billing_phone', $phone ); }
 } );
+
+// Profile page: menu, title, delivery address validation and saving.
+add_filter( 'woocommerce_account_menu_items', function ( $items ) {
+	unset( $items['edit-address'] );
+	if ( isset( $items['edit-account'] ) ) { $items['edit-account'] = __( 'Profile', 'bookstore' ); }
+	return $items;
+}, 20 );
+add_filter( 'woocommerce_endpoint_edit-account_title', function () { return __( 'Profile', 'bookstore' ); } );
+
+add_action( 'woocommerce_save_account_details_errors', function ( $errors ) {
+	// phpcs:disable WordPress.Security.NonceVerification
+	$regions = WC()->countries->get_states( 'ET' );
+	$region  = isset( $_POST['bs_region'] ) ? wc_clean( wp_unslash( $_POST['bs_region'] ) ) : '';
+	if ( '' === $region || ! isset( $regions[ $region ] ) ) { $errors->add( 'bs_region', __( 'Please choose your region.', 'bookstore' ) ); }
+	if ( '' === trim( (string) ( $_POST['bs_city'] ?? '' ) ) ) { $errors->add( 'bs_city', __( 'Please enter your city or town.', 'bookstore' ) ); }
+	if ( '' === trim( (string) ( $_POST['bs_street'] ?? '' ) ) ) { $errors->add( 'bs_street', __( 'Please enter your area, street or landmark.', 'bookstore' ) ); }
+	// phpcs:enable
+} );
+
+add_action( 'woocommerce_save_account_details', function ( $user_id ) {
+	// phpcs:disable WordPress.Security.NonceVerification
+	$first = isset( $_POST['account_first_name'] ) ? wc_clean( wp_unslash( $_POST['account_first_name'] ) ) : '';
+	$last  = isset( $_POST['account_last_name'] ) ? wc_clean( wp_unslash( $_POST['account_last_name'] ) ) : '';
+	$phone = bookstore_normalize_phone( wp_unslash( $_POST['bs_phone'] ?? '' ) );
+	$meta  = array(
+		'shipping_country'   => 'ET',
+		'shipping_state'     => wc_clean( wp_unslash( $_POST['bs_region'] ?? '' ) ),
+		'shipping_city'      => wc_clean( wp_unslash( $_POST['bs_city'] ?? '' ) ),
+		'shipping_address_1' => wc_clean( wp_unslash( $_POST['bs_street'] ?? '' ) ),
+		'bs_delivery_note'   => sanitize_text_field( wp_unslash( $_POST['bs_note'] ?? '' ) ),
+		'shipping_first_name' => $first,
+		'shipping_last_name'  => $last,
+		'billing_first_name'  => $first,
+		'billing_last_name'   => $last,
+		'billing_country'     => 'ET',
+		'billing_email'       => sanitize_email( wp_unslash( $_POST['account_email'] ?? '' ) ),
+	);
+	if ( $phone ) { $meta['shipping_phone'] = $phone; }
+	foreach ( $meta as $k => $v ) { update_user_meta( $user_id, $k, $v ); }
+	// Display name: first name plus last initial, shown in reviews ("Test U.").
+	if ( $first ) {
+		$initial = $last ? ' ' . mb_strtoupper( mb_substr( $last, 0, 1 ) ) . '.' : '';
+		wp_update_user( array( 'ID' => $user_id, 'display_name' => $first . $initial ) );
+	}
+	// phpcs:enable
+}, 20 );
