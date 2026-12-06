@@ -29,7 +29,8 @@ const args = [
   '--mount-dir-before-install', resolve(root, 'site'), '/wordpress',
   '--mount-dir', resolve(root, 'setup'), '/setup',
   '--mount-dir', resolve(root, 'wp-content/themes/bookstore-child'), '/wordpress/wp-content/themes/bookstore-child',
-  '--wordpress-install-mode', 'download-and-install',
+  '--define-bool', 'WP_CACHE', 'true',
+  '--wordpress-install-mode', existsSync(resolve(root, 'site/wp-config.php')) ? 'install-from-existing-files-if-needed' : 'download-and-install',
 ];
 const cli = resolve(root, 'node_modules/@wp-playground/cli/wp-playground.js');
 const child = spawn(process.execPath, [cli, ...args], { stdio: 'inherit', cwd: root });

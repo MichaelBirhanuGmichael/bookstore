@@ -13,6 +13,8 @@
 	body.appendChild(sk);
 
 	function start(el) {
+		var h = document.querySelector('.site-header');
+		body.style.setProperty('--bs-header-bottom', (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px');
 		body.classList.add('is-navigating');
 		if (el && el.classList) { el.classList.add('is-busy'); }
 	}

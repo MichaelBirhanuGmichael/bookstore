@@ -343,7 +343,7 @@ a.is-busy:not(.button)::after { display: none; }
 @keyframes bs-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { body.is-navigating .site-content::after, .is-busy::after { animation: none; } }
 
-.bs-skeleton { position: fixed; inset: 6.5rem 0 0 0; z-index: 40; background: var(--bs-bg); display: none; overflow: hidden; }
+.bs-skeleton { position: fixed; inset: var(--bs-header-bottom, 5rem) 0 0 0; z-index: 40; background: var(--bs-bg); display: none; overflow: hidden; }
 body.is-navigating .bs-skeleton { display: block; animation: bs-in .15s .08s ease-out backwards; }
 .bs-sk-wrap { max-width: var(--bs-wrap); margin: 0 auto; padding: 3rem 1.5rem; }
 .bs-sk { display: block; border-radius: 14px; background: linear-gradient(100deg, var(--bs-tile) 30%, #f8f3ea 50%, var(--bs-tile) 70%) 0 0 / 200% 100%; animation: bs-shimmer 1.2s linear infinite; }

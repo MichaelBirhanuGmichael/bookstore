@@ -33,7 +33,7 @@ function bs_tile( $b, $class ) { ?>
 		<ul class="bs-assure">
 			<li><strong><?php esc_html_e( 'Printed books', 'bookstore' ); ?></strong><?php esc_html_e( 'Real paper copies, packed and sent by the author.', 'bookstore' ); ?></li>
 			<li><strong><?php esc_html_e( 'Pay your way', 'bookstore' ); ?></strong><?php esc_html_e( 'Cash on delivery in Addis Ababa, or pay online.', 'bookstore' ); ?></li>
-			<li><strong><?php esc_html_e( 'No account needed', 'bookstore' ); ?></strong><?php esc_html_e( 'Order as a guest with your name and phone number.', 'bookstore' ); ?></li>
+			<li><strong><?php esc_html_e( 'Track your order', 'bookstore' ); ?></strong><?php esc_html_e( 'Sign in to see your orders, delivery updates and saved addresses.', 'bookstore' ); ?></li>
 		</ul>
 
 		<?php if ( $bulk ) : ?>

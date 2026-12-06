@@ -184,3 +184,29 @@ add_action( 'wp_head', function () {
 	] ], 'eagerness' => 'moderate' ] ] ];
 	echo '<script type="speculationrules">' . wp_json_encode( $rules ) . '</script>' . "\n";
 } );
+
+/* ---------- Page cache: install the drop-in, and clear it when content changes ---------- */
+function bookstore_purge_cache() {
+	foreach ( glob( WP_CONTENT_DIR . '/cache/bs/*.html' ) ?: [] as $f ) { @unlink( $f ); }
+}
+add_action( 'init', function () {
+	$src = get_stylesheet_directory() . '/inc/advanced-cache.php';
+	$dst = WP_CONTENT_DIR . '/advanced-cache.php';
+	if ( is_readable( $src ) && ( ! file_exists( $dst ) || md5_file( $dst ) !== md5_file( $src ) ) ) { @copy( $src, $dst ); bookstore_purge_cache(); }
+}, 5 );
+foreach ( [ 'save_post', 'deleted_post', 'trashed_post', 'woocommerce_update_product', 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock',
+	'comment_post', 'edit_comment', 'wp_set_comment_status', 'deleted_comment', 'switch_theme', 'wp_update_nav_menu', 'woocommerce_settings_saved', 'update_option_blogname',
+	'update_option_woocommerce_currency', 'update_option_bookstore_author_name', 'edited_term', 'created_term', 'delete_term' ] as $bs_hook ) {
+	add_action( $bs_hook, 'bookstore_purge_cache' );
+}
+
+/* ---------- Ethiopia: WooCommerce ships Ethiopia with no regions, so add them (drives the Region dropdown and the Addis Ababa shipping zone) ---------- */
+add_filter( 'woocommerce_states', function ( $states ) {
+	$states['ET'] = [
+		'AA' => __( 'Addis Ababa', 'bookstore' ), 'DD' => __( 'Dire Dawa', 'bookstore' ), 'AF' => __( 'Afar', 'bookstore' ), 'AM' => __( 'Amhara', 'bookstore' ),
+		'BG' => __( 'Benishangul-Gumuz', 'bookstore' ), 'CE' => __( 'Central Ethiopia', 'bookstore' ), 'GA' => __( 'Gambela', 'bookstore' ), 'HA' => __( 'Harari', 'bookstore' ),
+		'OR' => __( 'Oromia', 'bookstore' ), 'SI' => __( 'Sidama', 'bookstore' ), 'SO' => __( 'Somali', 'bookstore' ), 'SE' => __( 'South Ethiopia', 'bookstore' ),
+		'SW' => __( 'South West Ethiopia', 'bookstore' ), 'TI' => __( 'Tigray', 'bookstore' ),
+	];
+	return $states;
+} );

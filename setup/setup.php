@@ -30,7 +30,7 @@ $mine    = get_user_by( 'login', $cfg['admin_user'] );
 if ( $default && $mine && $default->ID !== $mine->ID ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $default->ID, $mine->ID ); }
 
 // --- Store location, currency, price format -------------------------------
-update_option( 'woocommerce_default_country', 'ET:AA' );
+update_option( 'woocommerce_default_country', 'ET' );
 update_option( 'woocommerce_allowed_countries', 'specific' );
 update_option( 'woocommerce_specific_allowed_countries', [ 'ET' ] );
 update_option( 'woocommerce_ship_to_countries', '' );
@@ -111,7 +111,6 @@ if ( ! wp_get_nav_menu_items( $menu_id ) ) {
 	wp_update_nav_menu_item( $menu_id, 0, [ 'menu-item-title' => 'Bulk orders', 'menu-item-object' => 'page', 'menu-item-object-id' => $bp->ID, 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ] );
 }
 set_theme_mod( 'nav_menu_locations', [ 'primary' => $menu_id, 'handheld' => $menu_id ] );
-$
 // --- Sample books (3) ------------------------------------------------------
 $books = [
 	[ 'sku' => 'BOOK-001', 'name' => 'The Highland Road',   'price' => 350, 'stock' => 40, 'color' => [ 31, 94, 74 ],
