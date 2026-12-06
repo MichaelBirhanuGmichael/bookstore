@@ -3,7 +3,7 @@
  * Idempotent store setup. Safe to run on every start.
  * Reads setup/config.json (written by scripts/start.mjs from .env).
  */
-$cfg = json_decode( file_get_contents( '/setup/config.json' ), true );
+$cfg = json_decode( file_get_contents( getenv( 'BOOKSTORE_CONFIG' ) ?: '/setup/config.json' ), true );
 function say( $m ) { error_log( '[setup] ' . $m ); }
 
 if ( ! class_exists( 'WooCommerce' ) ) { say( 'WooCommerce not active yet - aborting' ); return; }
@@ -13,6 +13,7 @@ update_option( 'blogname', $cfg['store_name'] );
 update_option( 'timezone_string', 'Africa/Addis_Ababa' );
 update_option( 'date_format', 'j F Y' );
 update_option( 'blog_public', 0 ); // keep search engines out until launch
+if ( '/%postname%/' !== get_option( 'permalink_structure' ) ) { update_option( 'permalink_structure', '/%postname%/' ); flush_rewrite_rules(); }
 
 // --- Admin user (the author) ----------------------------------------------
 $user = get_user_by( 'login', $cfg['admin_user'] );
@@ -20,10 +21,12 @@ if ( ! $user ) {
 	$id = wp_insert_user( [ 'user_login' => $cfg['admin_user'], 'user_pass' => $cfg['admin_password'],
 		'user_email' => $cfg['admin_email'], 'role' => 'administrator', 'display_name' => $cfg['author_name'] ] );
 	say( is_wp_error( $id ) ? 'admin create failed: ' . $id->get_error_message() : 'admin user created' );
+	$created = true;
 } else {
-	wp_update_user( [ 'ID' => $user->ID, 'user_pass' => $cfg['admin_password'], 'user_email' => $cfg['admin_email'] ] );
+	// An existing admin keeps their own password and email; setup never overwrites them.
+	$created = false;
 }
-update_option( 'admin_email', $cfg['admin_email'] );
+if ( $created ) { update_option( 'admin_email', $cfg['admin_email'] ); }
 // Remove Playground's default "admin" account if it is not the configured one.
 $default = get_user_by( 'login', 'admin' );
 $mine    = get_user_by( 'login', $cfg['admin_user'] );
