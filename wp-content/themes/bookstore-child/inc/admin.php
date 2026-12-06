@@ -73,8 +73,8 @@ add_action( 'admin_menu', function () {
 	}
 	// Plain words in the menu.
 	foreach ( (array) $menu as $k => $item ) {
-		if ( isset( $item[2] ) && 'woocommerce' === $item[2] ) { $menu[ $k ][0] = __( 'Shop', 'bookstore' ); }
-		if ( isset( $item[2] ) && 'edit.php?post_type=product' === $item[2] ) { $menu[ $k ][0] = __( 'Books', 'bookstore' ); }
+		if ( isset( $item[2] ) && 'woocommerce' === $item[2] ) { $menu[ $k ][0] = __( 'Shop', 'bookstore' ); $menu[ $k ][6] = 'dashicons-cart'; }
+		if ( isset( $item[2] ) && 'edit.php?post_type=product' === $item[2] ) { $menu[ $k ][0] = __( 'Books', 'bookstore' ); $menu[ $k ][6] = 'dashicons-book-alt'; }
 	}
 }, 9999 );
 add_filter( 'gettext', function ( $t, $text, $domain ) {
@@ -168,6 +168,8 @@ function bookstore_dashboard_render() {
 /* ---------- Look: match the shop (cream, burgundy, Newsreader + Hanken Grotesk) ---------- */
 add_action( 'admin_enqueue_scripts', function () {
 	wp_enqueue_style( 'bookstore-admin', get_stylesheet_directory_uri() . '/assets/admin.css', array(), filemtime( get_stylesheet_directory() . '/assets/admin.css' ) );
+	$brand = preg_replace( '/[^\p{L}\p{N} \'&.-]/u', '', wp_strip_all_tags( get_bloginfo( 'name' ) ) ); // letters, numbers and a few marks only: safe inside CSS
+	wp_add_inline_style( 'bookstore-admin', 'body.wp-admin{--bs-admin-brand:"' . $brand . '"}' );
 } );
 add_action( 'admin_menu', function () {
 	if ( bookstore_simple_admin() ) { remove_submenu_page( 'index.php', 'update-core.php' ); }
