@@ -160,7 +160,7 @@ document.addEventListener('click', function (e) {
 
 // Cart: show new line price, totals and badge the instant a quantity changes; the server syncs quietly afterwards.
 function bsMoney(n) { return 'Br ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function bsNum(s) { var m = String(s || '').replace(/,/g, '').match(/[0-9]+(?:.[0-9]+)?/); return m ? parseFloat(m[0]) : 0; }
+function bsNum(s) { var m = String(s || '').replace(/,/g, '').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : 0; }
 function bsInstantTotals() {
 	var sub = 0, count = 0;
 	document.querySelectorAll('.woocommerce-cart-form tr.cart_item').forEach(function (row) {
