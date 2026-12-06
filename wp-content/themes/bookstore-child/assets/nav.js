@@ -45,3 +45,23 @@
 		if (btn) { setTimeout(function () { btn.setAttribute('aria-disabled', 'true'); }, 0); }
 	}, true);
 })();
+
+/* Keep --bs-header-bottom current (toasts and the loading placeholder start under the header) and tidy notices into dismissible toasts. */
+(function () {
+	var hdr = document.querySelector('.site-header');
+	var root = document.documentElement;
+	function setH() { if (hdr) { root.style.setProperty('--bs-header-bottom', Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) + 'px'); } }
+	setH();
+	addEventListener('scroll', function () { requestAnimationFrame(setH); }, { passive: true });
+	addEventListener('resize', setH);
+
+	document.querySelectorAll('.woocommerce-notices-wrapper > *').forEach(function (n) {
+		n.classList.add('bs-toast');
+		var x = document.createElement('button');
+		x.type = 'button'; x.className = 'bs-toast-x'; x.setAttribute('aria-label', 'Dismiss');
+		x.innerHTML = '&times;';
+		x.addEventListener('click', function () { n.classList.add('is-gone'); });
+		n.appendChild(x);
+		if (!n.classList.contains('woocommerce-error')) { setTimeout(function () { n.classList.add('is-gone'); }, 6000); }
+	});
+})();

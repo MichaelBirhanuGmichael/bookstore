@@ -210,3 +210,37 @@ add_filter( 'woocommerce_states', function ( $states ) {
 	];
 	return $states;
 } );
+
+/* ---------- Ordering needs an account: browsing does not ---------- */
+// Server-side: a logged-out add-to-cart request (even a hand-typed URL) is sent to sign-in, then back to the book.
+add_action( 'wp_loaded', function () {
+	if ( is_user_logged_in() || ! isset( $_REQUEST['add-to-cart'] ) ) { return; } // phpcs:ignore WordPress.Security.NonceVerification
+	$back = wp_get_referer() ?: home_url( '/' );
+	wp_safe_redirect( add_query_arg( 'redirect_to', rawurlencode( $back ), wc_get_page_permalink( 'myaccount' ) ) );
+	exit;
+}, 5 );
+add_filter( 'woocommerce_add_to_cart_validation', fn( $ok ) => is_user_logged_in() ? $ok : false );
+function bookstore_signin_url( $register = false ) {
+	$args = [ 'redirect_to' => rawurlencode( get_permalink() ) ];
+	if ( $register ) { $args['action'] = 'register'; }
+	return add_query_arg( $args, wc_get_page_permalink( 'myaccount' ) );
+}
+add_action( 'wp', function () {
+	if ( is_user_logged_in() || ! is_product() ) { return; }
+	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
+	add_action( 'woocommerce_single_product_summary', function () {
+		echo '<div class="bs-signin-order"><a class="button" href="' . esc_url( bookstore_signin_url() ) . '">' . esc_html__( 'Sign in to order', 'bookstore' ) . '</a>';
+		echo '<p>' . esc_html__( 'New here?', 'bookstore' ) . ' <a href="' . esc_url( bookstore_signin_url( true ) ) . '">' . esc_html__( 'Create an account', 'bookstore' ) . '</a></p></div>';
+	}, 30 );
+} );
+add_filter( 'woocommerce_loop_add_to_cart_link', function ( $html, $product ) {
+	if ( is_user_logged_in() ) { return $html; }
+	return '<a class="button" href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View book', 'bookstore' ) . '</a>';
+}, 10, 2 );
+
+/* ---------- Phone: menu row sits under the sticky header (keeps the sticky part short) ---------- */
+add_action( 'storefront_before_content', function () {
+	echo '<nav class="bs-nav-m" aria-label="' . esc_attr__( 'Main', 'bookstore' ) . '">';
+	foreach ( bookstore_nav_links() as $label => $url ) { echo '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>'; }
+	echo '</nav>';
+}, 5 );
