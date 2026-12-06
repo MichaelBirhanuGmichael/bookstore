@@ -1,0 +1,10 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "steps": [
+    { "step": "installPlugin", "pluginData": { "resource": "wordpress.org/plugins", "slug": "woocommerce" }, "options": { "activate": true } },
+    { "step": "installTheme", "themeData": { "resource": "wordpress.org/themes", "slug": "storefront" } },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; require '/setup/setup.php';" }
+  ]
+}

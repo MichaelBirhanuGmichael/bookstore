@@ -1,0 +1,9 @@
+node_modules/
+.env
+site/
+setup/config.json
+backups/
+*.log
+.shots/
+.shots2/
+start.log

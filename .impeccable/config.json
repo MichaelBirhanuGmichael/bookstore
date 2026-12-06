@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "wp-content/themes/bookstore-child/style.css"
+        ],
+        "createdAt": "2026-12-06T05:45:55.723Z",
+        "reason": "model decision: inset shadow on book covers is a spine hinge (domain-appropriate), not a side accent bar; user has not reviewed"
+      }
+    ]
+  }
+}
