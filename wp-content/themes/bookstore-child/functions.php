@@ -275,3 +275,9 @@ add_action( 'wp_footer', function () {
 	</div>
 	<?php
 } );
+
+// My account: books are physical, so there is no Downloads tab.
+add_filter( 'woocommerce_account_menu_items', function ( $items ) {
+	unset( $items['downloads'] );
+	return $items;
+} );
