@@ -108,8 +108,8 @@ add_action( 'storefront_header', function () {
 			<span><?php echo $me->exists() ? esc_html( $me->first_name ?: $me->display_name ) : esc_html__( 'Sign in', 'bookstore' ); ?></span>
 		</a>
 		<a class="bs-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'bookstore' ); ?>">
-			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
-			<span class="bs-cart-count"><?php echo (int) WC()->cart->get_cart_contents_count(); ?></span>
+			<span class="bs-cart-icon" aria-hidden="true"></span>
+			<span class="bs-cart-count" data-n="<?php echo (int) WC()->cart->get_cart_contents_count(); ?>"><?php echo (int) WC()->cart->get_cart_contents_count(); ?></span>
 		</a>
 		<button type="button" class="bs-burger" aria-label="<?php esc_attr_e( 'Menu', 'bookstore' ); ?>" aria-expanded="false" aria-controls="bs-drawer">
 			<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -118,7 +118,7 @@ add_action( 'storefront_header', function () {
 	<?php
 }, 20 );
 add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
-	$f['.bs-cart-count'] = '<span class="bs-cart-count">' . (int) WC()->cart->get_cart_contents_count() . '</span>';
+	$f['.bs-cart-count'] = '<span class="bs-cart-count" data-n="' . (int) WC()->cart->get_cart_contents_count() . '">' . (int) WC()->cart->get_cart_contents_count() . '</span>';
 	return $f;
 } );
 
