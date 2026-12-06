@@ -227,3 +227,11 @@ label { font-weight: 600; font-size: .95rem; }
 .single-product form.cart .quantity .qty { margin: 0; }
 .storefront-full-width-content.single-product div.product .woocommerce-tabs { grid-column: 2; grid-row: 2; max-width: none; margin: 1rem 0 4rem; }
 @media (max-width: 760px) { .storefront-full-width-content.single-product div.product .woocommerce-tabs { grid-column: 1; grid-row: auto; } .bs-nav { margin-left: 0; } }
+
+/* Sticky header: stays on screen while the page scrolls beneath it */
+.site-header { position: sticky !important; top: 0; z-index: 1000 !important; background: var(--bs-bg) !important; box-shadow: 0 1px 0 var(--bs-line), 0 8px 24px -16px rgba(29,26,22,.35); }
+body.admin-bar .site-header { top: 32px; }
+html { scroll-padding-top: 9rem; }
+#books, #author { scroll-margin-top: 9rem; }
+/* overflow:hidden on these makes them scroll containers and breaks position:sticky */
+html, body, #page { overflow: visible !important; overflow-x: clip !important; }
