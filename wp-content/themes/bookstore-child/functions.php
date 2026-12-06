@@ -87,7 +87,7 @@ function bookstore_nav_links() {
 	] );
 }
 add_action( 'storefront_before_header', function () {
-	echo '<div class="bs-announce">' . esc_html__( 'Printed books, delivered across Ethiopia. Cash on delivery in Addis Ababa.', 'bookstore' ) . '</div>';
+	echo '<div class="bs-announce">' . esc_html__( 'Printed books, delivered to your door across Ethiopia.', 'bookstore' ) . '</div>';
 } );
 add_action( 'storefront_header', function () {
 	?>
@@ -160,7 +160,7 @@ add_action( 'init', function () {
 /* ---------- Single book: delivery notes under the button ---------- */
 add_action( 'woocommerce_single_product_summary', function () {
 	$bulk = get_page_by_path( 'bulk-orders' );
-	echo '<ul class="bs-notes"><li>' . esc_html__( 'Printed copy, delivered to your door', 'bookstore' ) . '</li><li>' . esc_html__( 'Cash on delivery in Addis Ababa', 'bookstore' ) . '</li>';
+	echo '<ul class="bs-notes"><li>' . esc_html__( 'Printed copy, delivered to your door', 'bookstore' ) . '</li><li>' . esc_html__( 'Delivery across Ethiopia, with updates on your order', 'bookstore' ) . '</li>';
 	if ( $bulk ) { echo '<li><a href="' . esc_url( get_permalink( $bulk ) ) . '">' . esc_html__( 'Need 10 or more copies? Ask for a bulk price', 'bookstore' ) . '</a></li>'; }
 	echo '</ul>';
 }, 45 );
