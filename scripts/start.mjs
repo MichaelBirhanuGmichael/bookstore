@@ -27,6 +27,9 @@ const args = [
   '--site-url', `http://localhost:${port}`,
   '--blueprint', resolve(root, 'blueprint.json'),
   '--mount-dir-before-install', resolve(root, 'site'), '/wordpress',
+  // wp-content is bind-mounted above; place generated page-cache files in a
+  // writable Playground path instead of the read-only mounted theme tree.
+  '--mount-dir', resolve(root, 'site/wp-content/cache/bs'), '/wordpress/wp-content/cache/bs',
   '--mount-dir', resolve(root, 'setup'), '/setup',
   '--mount-dir', resolve(root, 'wp-content/themes/bookstore-child'), '/wordpress/wp-content/themes/bookstore-child',
   '--define-bool', 'WP_CACHE', 'true',

@@ -93,3 +93,21 @@
 	// Resize to desktop: make sure nothing is left locked.
 	matchMedia('(min-width: 901px)').addEventListener('change', function (m) { if (m.matches) { drawer.hidden = true; drawer.classList.remove('is-open'); document.documentElement.classList.remove('bs-lock'); } });
 })();
+
+// Cart: quantity changes update the cart by themselves (no "Update cart" button to hunt for).
+(function () {
+	document.documentElement.classList.add('bs-js');
+	var timer;
+	document.addEventListener('change', function (e) {
+		var q = e.target;
+		if (!q.matches || !q.matches('.woocommerce-cart-form input.qty')) { return; }
+		clearTimeout(timer);
+		timer = setTimeout(function () {
+			var btn = document.querySelector('.woocommerce-cart-form [name="update_cart"]');
+			if (!btn) { return; }
+			btn.disabled = false;
+			btn.removeAttribute('aria-disabled');
+			btn.click();
+		}, 500);
+	});
+})();

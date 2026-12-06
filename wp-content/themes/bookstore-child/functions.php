@@ -178,6 +178,13 @@ add_filter( 'woocommerce_process_registration_errors', function ( $errors ) {
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'bookstore-nav', get_stylesheet_directory_uri() . '/assets/nav.js', [], filemtime( get_stylesheet_directory() . '/assets/nav.js' ), [ 'in_footer' => true, 'strategy' => 'defer' ] );
 }, 30 );
+// Theme assets use versioned URLs, so browsers can keep them for a year.
+add_action( 'send_headers', function () {
+	$bs_uri = $_SERVER['REQUEST_URI'] ?? '';
+	if ( preg_match( '#/wp-content/themes/bookstore-child/[^?]+\.(?:css|js|woff2|png|jpe?g|webp|svg)(?:\?|$)#i', $bs_uri ) && isset( $_GET['ver'] ) ) {
+		header( 'Cache-Control: public, max-age=31536000, immutable' );
+	}
+} );
 // Chrome prerenders a page when the visitor hovers a link, so the click is near-instant. Skip pages that depend on cart/login state.
 add_action( 'wp_head', function () {
 	$rules = [ 'prerender' => [ [ 'where' => [ 'and' => [
@@ -190,7 +197,14 @@ add_action( 'wp_head', function () {
 
 /* ---------- Page cache: install the drop-in, and clear it when content changes ---------- */
 function bookstore_purge_cache() {
-	foreach ( glob( WP_CONTENT_DIR . '/cache/bs/*.html' ) ?: [] as $f ) { @unlink( $f ); }
+	$bs_cache_dir = bookstore_cache_dir();
+	if ( ! $bs_cache_dir ) { return; }
+	foreach ( glob( $bs_cache_dir . '/*.html' ) ?: [] as $f ) { @unlink( $f ); }
+}
+
+/** Keep generated cache files outside mounted WordPress/theme directories. */
+function bookstore_cache_dir() {
+	return defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR . '/cache/bs' : '';
 }
 add_action( 'init', function () {
 	$src = get_stylesheet_directory() . '/inc/advanced-cache.php';
@@ -377,3 +391,21 @@ add_action( 'woocommerce_save_account_details', function ( $user_id ) {
 	}
 	// phpcs:enable
 }, 20 );
+
+// Cart: our own empty state replaces WooCommerce's notice; show where the order will be delivered.
+add_action( 'init', function () { remove_action( 'woocommerce_cart_is_empty', 'wc_empty_cart_message', 10 ); } );
+add_action( 'woocommerce_cart_totals_after_shipping', function () {
+	$uid    = get_current_user_id();
+	$city   = $uid ? get_user_meta( $uid, 'shipping_city', true ) : '';
+	$code   = $uid ? get_user_meta( $uid, 'shipping_state', true ) : '';
+	$states = WC()->countries->get_states( 'ET' );
+	$place  = trim( $city . ( $code && isset( $states[ $code ] ) && $states[ $code ] !== $city ? ', ' . $states[ $code ] : '' ), ', ' );
+	$url    = wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) );
+	echo '<tr class="bs-deliver-to"><th>' . esc_html__( 'Deliver to', 'bookstore' ) . '</th><td>';
+	if ( $place ) {
+		echo esc_html( $place ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Change', 'bookstore' ) . '</a>';
+	} else {
+		echo '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Add your delivery address', 'bookstore' ) . '</a>';
+	}
+	echo '</td></tr>';
+} );
