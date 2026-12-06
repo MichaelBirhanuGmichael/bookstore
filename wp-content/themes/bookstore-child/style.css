@@ -246,3 +246,62 @@ html, body, #page { overflow: visible !important; overflow-x: clip !important; }
 @media (max-width: 900px) { .site-header .col-full.bs-header { grid-template-columns: 1fr auto; row-gap: .7rem; } .bs-search { grid-column: 1 / -1; grid-row: 2; } .bs-nav { grid-column: 1 / -1; grid-row: 3; overflow-x: auto; } }
 .bs-nav::before, .bs-nav::after, .bs-search::before, .bs-search::after, .bs-header > *::before, .bs-header > *::after { display: none !important; content: none !important; }
 .bs-cart-count::before, .bs-cart-count::after { display: none !important; }
+
+/* ---------- Account link in header ---------- */
+.site-header .col-full.bs-header { grid-template-columns: auto auto minmax(0,1fr) auto auto; gap: 1.5rem; }
+.bs-account { display: inline-flex; align-items: center; gap: .45rem; color: var(--bs-ink); text-decoration: none; font-weight: 500; white-space: nowrap; padding: .5rem; }
+.bs-account:hover { color: var(--bs-accent); }
+@media (max-width: 900px) {
+  .site-header .col-full.bs-header { grid-template-columns: 1fr auto auto; }
+  .bs-account span { display: none; }
+}
+
+/* ---------- Book page: description and reviews stacked, no tabs ---------- */
+.single-product .woocommerce-tabs .panel { display: block !important; margin-bottom: 3rem; }
+.single-product .woocommerce-tabs .panel > h2:first-child, #reviews #comments > h2 { font-family: var(--bs-serif); font-size: 1.7rem; margin: 0 0 1rem; }
+#reviews { font-family: var(--bs-sans); font-size: 1rem; }
+#reviews ol.commentlist { list-style: none; margin: 0 0 2rem; padding: 0; }
+#reviews ol.commentlist li { margin: 0 0 1rem; padding: 1.25rem 1.5rem; background: var(--bs-tile); border-radius: 18px; }
+#reviews ol.commentlist li img.avatar { display: none; }
+#reviews ol.commentlist li .comment-text { margin: 0; border: 0; padding: 0; }
+#reviews .meta { color: var(--bs-muted); font-size: .92rem; }
+.star-rating, p.stars a { color: #b8862b; }
+.woocommerce-verification-required, .woocommerce-noreviews { color: var(--bs-muted); }
+#review_form_wrapper { background: #fff; border: 1px solid var(--bs-line); border-radius: 20px; padding: 1.75rem; }
+#review_form #reply-title { font-family: var(--bs-serif); font-size: 1.4rem; display: block; margin-bottom: 1rem; }
+#review_form textarea { min-height: 7rem; width: 100%; }
+.comment-form-rating label, .comment-form-comment label { display: block; margin-bottom: .4rem; }
+.must-log-in { background: var(--bs-tile); border-radius: 14px; padding: 1.1rem 1.4rem; }
+
+/* ---------- My account: sign in / sign up / orders ---------- */
+.woocommerce-account .entry-title, .woocommerce-checkout .entry-title, .woocommerce-cart .entry-title { text-align: left; }
+.woocommerce-account .u-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.woocommerce-account .u-columns::before, .woocommerce-account .u-columns::after { display: none; }
+.woocommerce-account .u-column1, .woocommerce-account .u-column2 { float: none; width: auto; background: #fff; border: 1px solid var(--bs-line); border-radius: 24px; padding: 2rem; }
+.woocommerce-account .u-column1 h2, .woocommerce-account .u-column2 h2 { font-size: 1.7rem; margin-top: 0; }
+.woocommerce-form-login .button, .woocommerce-form-register .button { width: 100%; margin-top: .5rem; }
+.woocommerce-form-login__rememberme { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+.woocommerce-account .woocommerce-MyAccount-navigation { float: none; width: auto; margin: 0 0 2rem; }
+.woocommerce-account .woocommerce-MyAccount-navigation ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.woocommerce-account .woocommerce-MyAccount-navigation a { display: block; padding: .55rem 1.1rem; border-radius: 999px; background: var(--bs-tile); color: var(--bs-ink); text-decoration: none; font-weight: 500; }
+.woocommerce-account .woocommerce-MyAccount-navigation .is-active a, .woocommerce-account .woocommerce-MyAccount-navigation a:hover { background: var(--bs-accent); color: #fff; }
+.woocommerce-account .woocommerce-MyAccount-content { float: none; width: auto; }
+.woocommerce-orders-table .button, .woocommerce-table--order-details .button { padding: .45em 1.1em; font-size: .9rem; }
+mark.order-status { background: var(--bs-tile); color: var(--bs-ink); padding: .15rem .6rem; border-radius: 999px; font-size: .85rem; }
+.woocommerce-info .button, .woocommerce-message .button { float: none; margin-left: 1rem; }
+.woocommerce form.login, .woocommerce form.register { border: 0; padding: 0; margin: 0; border-radius: 0; }
+
+/* Account/cart/checkout pages share the site width */
+.woocommerce-account .site-main, .woocommerce-checkout .site-main, .woocommerce-cart .site-main { max-width: var(--bs-wrap); margin: 0 auto; padding: 0 1.5rem; box-sizing: border-box; }
+.woocommerce-account:not(.logged-in) .entry-title { text-align: center; margin-bottom: 2rem; }
+.woocommerce-account .col2-set { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 900px; margin: 0 auto 3rem; }
+.woocommerce-account .col2-set .col-1, .woocommerce-account .col2-set .col-2 { width: auto !important; float: none !important; max-width: none; margin: 0; background: #fff; border: 1px solid var(--bs-line); border-radius: 24px; padding: 2rem; box-sizing: border-box; }
+@media (max-width: 760px) { .woocommerce-account .col2-set { grid-template-columns: 1fr; } }
+
+/* Book page text blocks: undo Storefront's side-by-side tabs layout */
+.storefront-full-width-content.single-product div.product .woocommerce-tabs .panel,
+.storefront-full-width-content.single-product div.product .woocommerce-tabs .storefront-tabs-panel { float: none !important; width: 100% !important; margin: 0 0 2.5rem !important; padding: 0 !important; }
+.storefront-full-width-content.single-product div.product .woocommerce-tabs { padding: 0 !important; margin-left: 0 !important; }
+.single-product .woocommerce-noreviews, .single-product #reviews .woocommerce-info, .single-product #reviews .woocommerce-message { background: var(--bs-tile) !important; color: var(--bs-ink) !important; border: 0; border-radius: 14px; padding: 1rem 1.4rem; margin: 0 0 1.5rem; }
+.single-product #reviews .woocommerce-info::before, .single-product .woocommerce-noreviews::before { display: none; }
+#review_form, #review_form #respond { padding: 0; background: transparent; border: 0; margin: 0; }

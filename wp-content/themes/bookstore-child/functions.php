@@ -33,7 +33,49 @@ add_action( 'init', function () {
 	remove_action( 'storefront_content_top', 'storefront_shop_messages', 15 );
 }, 20 );
 add_filter( 'body_class', fn( $c ) => array_merge( array_diff( $c, [ 'right-sidebar', 'left-sidebar' ] ), [ 'storefront-full-width-content' ] ) );
-add_filter( 'woocommerce_product_tabs', function ( $t ) { unset( $t['reviews'], $t['additional_information'] ); if ( isset( $t['description'] ) ) { $t['description']['title'] = __( 'About this book', 'bookstore' ); } return $t; }, 98 );
+add_filter( 'woocommerce_product_tabs', function ( $t ) {
+	unset( $t['additional_information'] );
+	if ( isset( $t['description'] ) ) { $t['description']['title'] = __( 'About this book', 'bookstore' ); }
+	if ( isset( $t['reviews'] ) ) { $t['reviews']['title'] = __( 'Reviews', 'bookstore' ); }
+	return $t;
+}, 98 );
+
+/* ---------- Accounts: browse freely, log in to order / review ---------- */
+function bookstore_apply_options() {
+	$o = [
+		'woocommerce_enable_guest_checkout'                 => 'no',
+		'woocommerce_enable_checkout_login_reminder'        => 'yes',
+		'woocommerce_enable_myaccount_registration'         => 'yes',
+		'woocommerce_enable_signup_and_login_from_checkout' => 'yes',
+		'woocommerce_registration_generate_password'        => 'no',
+		'woocommerce_enable_reviews'                        => 'yes',
+		'woocommerce_enable_review_rating'                  => 'yes',
+		'woocommerce_review_rating_required'                => 'yes',
+		'woocommerce_review_rating_verification_label'      => 'yes',
+		'woocommerce_review_rating_verification_required'   => 'no',
+		'comment_registration'                              => '1', // must be logged in to comment/rate
+		'comment_moderation'                                => '0',
+		'users_can_register'                                => '0', // WordPress-level signup stays off; WooCommerce handles customers
+	];
+	foreach ( $o as $k => $v ) { update_option( $k, $v ); }
+}
+// Classic (shortcode) cart and checkout: easier custom fields and gateway plugins than the block checkout.
+function bookstore_use_classic_checkout() {
+	foreach ( [ 'cart' => '[woocommerce_cart]', 'checkout' => '[woocommerce_checkout]' ] as $page => $code ) {
+		$id = wc_get_page_id( $page );
+		if ( $id > 0 ) { wp_update_post( [ 'ID' => $id, 'post_content' => $code ] ); }
+	}
+}
+add_action( 'init', function () {
+	if ( get_option( 'bookstore_options_v' ) !== '3' && class_exists( 'WooCommerce' ) ) {
+		bookstore_apply_options(); bookstore_use_classic_checkout(); update_option( 'bookstore_options_v', '3' );
+	}
+}, 50 );
+// Reviews on product pages follow product settings; make sure the product itself allows them.
+add_filter( 'woocommerce_product_get_reviews_allowed', '__return_true' );
+add_filter( 'comments_open', function ( $open, $post_id ) { return 'product' === get_post_type( $post_id ) ? true : $open; }, 10, 2 );
+// Sign-in lands customers back where they were; after signup they go to their account.
+add_filter( 'woocommerce_login_redirect', function ( $r ) { return wp_get_referer() && false === strpos( wp_get_referer(), 'my-account' ) ? wp_get_referer() : $r; } );
 
 /* ---------- Header ---------- */
 function bookstore_nav_links() {
@@ -60,6 +102,11 @@ add_action( 'storefront_header', function () {
 			<input id="bs-s" type="search" name="s" placeholder="<?php esc_attr_e( 'Search books', 'bookstore' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
 			<input type="hidden" name="post_type" value="product">
 		</form>
+		<?php $me = wp_get_current_user(); ?>
+		<a class="bs-account" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
+			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>
+			<span><?php echo $me->exists() ? esc_html( $me->first_name ?: $me->display_name ) : esc_html__( 'Sign in', 'bookstore' ); ?></span>
+		</a>
 		<a class="bs-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'bookstore' ); ?>">
 			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
 			<span class="bs-cart-count"><?php echo (int) WC()->cart->get_cart_contents_count(); ?></span>
