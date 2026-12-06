@@ -893,3 +893,10 @@ form.checkout #order_review::before { content: "Order summary"; display: block; 
 
 /* Storefront clears floats with overflow:hidden on the product container; that makes it a scroll container and stops the cover from sticking. */
 .single-product div.product { overflow: visible !important; }
+
+/* Toast on one tidy row: icon, message, action, close. Wraps only on phones. */
+.woocommerce-notices-wrapper > .bs-toast { flex-wrap: nowrap; }
+.woocommerce-notices-wrapper > .bs-toast .button { white-space: nowrap; flex: none; }
+@media (max-width: 480px) { .woocommerce-notices-wrapper > .bs-toast { flex-wrap: wrap; } }
+.single-product form.cart .button.is-adding { opacity: .7; cursor: default; }
+.woocommerce-notices-wrapper { width: min(680px, calc(100% - 1.5rem)); }

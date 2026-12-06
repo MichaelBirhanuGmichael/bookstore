@@ -43,7 +43,7 @@
 	document.addEventListener('submit', function (e) {
 		if (e.defaultPrevented) { return; }
 		var f = e.target;
-		if (f.matches && f.matches('.woocommerce-cart-form')) { return; } // quantity updates happen in place
+		if (f.matches && (f.matches('.woocommerce-cart-form') || f.matches('.single-product form.cart:not(.variations_form)'))) { return; } // quantity updates and add-to-cart happen in place
 		var btn = e.submitter || f.querySelector('button[type=submit], input[type=submit]');
 		start(btn);
 		// Preserve native submission and button behavior; don't lock a button if
@@ -188,3 +188,25 @@ function bsInstantTotals() {
 	var badge = document.querySelector('.bs-cart-count');
 	if (badge) { badge.textContent = count; badge.setAttribute('data-n', count); }
 }
+
+/* Book page: "Add to cart" runs in the background; the page stays put and a toast confirms it. */
+document.addEventListener('submit', function (e) {
+	var f = e.target;
+	if (e.defaultPrevented || !f.matches || !f.matches('.single-product form.cart:not(.variations_form)')) { return; }
+	e.preventDefault();
+	var btn = f.querySelector('button[name="add-to-cart"], [name="add-to-cart"]');
+	var fd = new FormData(f);
+	if (btn && btn.name && !fd.has(btn.name)) { fd.append(btn.name, btn.value); }
+	if (btn) { btn.disabled = true; btn.classList.add('is-adding'); }
+	fetch(f.getAttribute('action') || location.href, { method: 'POST', body: fd, credentials: 'same-origin' })
+		.then(function (r) { return r.text(); })
+		.then(function (html) {
+			var d = new DOMParser().parseFromString(html, 'text/html');
+			var n = d.querySelector('.woocommerce-notices-wrapper'), cur = document.querySelector('.woocommerce-notices-wrapper');
+			if (n && cur) { cur.innerHTML = n.innerHTML; }
+			var c = d.querySelector('.bs-cart-count'), cc = document.querySelector('.bs-cart-count');
+			if (c && cc) { cc.textContent = c.textContent; cc.setAttribute('data-n', c.getAttribute('data-n') || c.textContent); }
+		})
+		.catch(function () { f.submit(); })
+		.then(function () { if (btn) { btn.disabled = false; btn.classList.remove('is-adding'); } });
+});
