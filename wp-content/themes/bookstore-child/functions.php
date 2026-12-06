@@ -161,3 +161,12 @@ add_action( 'woocommerce_single_product_summary', function () {
 	if ( $bulk ) { echo '<li><a href="' . esc_url( get_permalink( $bulk ) ) . '">' . esc_html__( 'Need 10 or more copies? Ask for a bulk price', 'bookstore' ) . '</a></li>'; }
 	echo '</ul>';
 }, 45 );
+
+/* Password confirmation on the create-account form. */
+add_filter( 'woocommerce_process_registration_errors', function ( $errors ) {
+	// phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce verifies its register nonce before this filter runs.
+	if ( isset( $_POST['password_confirm'] ) && ( $_POST['password'] ?? '' ) !== $_POST['password_confirm'] ) {
+		$errors->add( 'password_mismatch', __( 'The two passwords do not match.', 'bookstore' ) );
+	}
+	return $errors;
+} );
