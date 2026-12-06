@@ -16,12 +16,14 @@
 		var h = document.querySelector('.site-header');
 		body.style.setProperty('--bs-header-bottom', (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px');
 		body.classList.add('is-navigating');
-		if (el && el.classList) { el.classList.add('is-busy'); }
+		// Keep the clicked control readable and tappable. The page-level progress
+		// indicator and skeleton communicate loading without trapping the button.
 	}
 	// Leaving the page can be cancelled (download, mailto, back button cache): always reset.
 	window.addEventListener('pageshow', function () {
 		body.classList.remove('is-navigating');
 		document.querySelectorAll('.is-busy').forEach(function (n) { n.classList.remove('is-busy'); });
+		document.querySelectorAll('[aria-disabled="true"][data-bs-nav-disabled]').forEach(function (n) { n.removeAttribute('aria-disabled'); n.removeAttribute('data-bs-nav-disabled'); });
 	});
 
 	document.addEventListener('click', function (e) {
@@ -32,7 +34,7 @@
 		try { u = new URL(a.href, location.href); } catch (_) { return; }
 		if (u.origin !== location.origin) { return; }
 		if (u.pathname === location.pathname && u.search === location.search) { return; } // same-page anchor
-		if (a.classList.contains('ajax_add_to_cart') || a.classList.contains('add_to_cart_button')) { a.classList.add('is-busy'); return; }
+		if (a.classList.contains('ajax_add_to_cart') || a.classList.contains('add_to_cart_button')) { return; }
 		if (/\/wp-admin|\/wp-login|wp-json/.test(u.pathname)) { return; }
 		if (a.closest('.woocommerce-cart-form') || a.closest('.cart_totals .shipping')) { return; } // WooCommerce updates the cart in place
 		start(a);
@@ -44,7 +46,8 @@
 		if (f.matches && f.matches('.woocommerce-cart-form')) { return; } // quantity updates happen in place
 		var btn = e.submitter || f.querySelector('button[type=submit], input[type=submit]');
 		start(btn);
-		if (btn) { setTimeout(function () { btn.setAttribute('aria-disabled', 'true'); }, 0); }
+		// Preserve native submission and button behavior; don't lock a button if
+		// browser validation, a plugin handler, or the network delays navigation.
 	}, true);
 })();
 

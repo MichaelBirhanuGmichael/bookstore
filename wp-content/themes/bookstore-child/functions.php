@@ -436,3 +436,5 @@ add_filter( 'gettext', function ( $text, $original, $domain ) {
 add_action( 'woocommerce_after_cart_table', function () {
 	echo '<p class="bs-continue"><a href="' . esc_url( home_url( '/#books' ) ) . '">&larr; ' . esc_html__( 'Continue shopping', 'bookstore' ) . '</a></p>';
 } );
+
+require_once get_stylesheet_directory() . '/inc/checkout.php';
