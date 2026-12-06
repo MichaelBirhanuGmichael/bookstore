@@ -34,6 +34,7 @@
 		if (u.pathname === location.pathname && u.search === location.search) { return; } // same-page anchor
 		if (a.classList.contains('ajax_add_to_cart') || a.classList.contains('add_to_cart_button')) { a.classList.add('is-busy'); return; }
 		if (/\/wp-admin|\/wp-login|wp-json/.test(u.pathname)) { return; }
+		if (a.closest('.woocommerce-cart-form') || a.closest('.cart_totals .shipping')) { return; } // WooCommerce updates the cart in place
 		start(a);
 	}, true);
 
