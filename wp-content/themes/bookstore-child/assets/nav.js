@@ -65,3 +65,31 @@
 		if (!n.classList.contains('woocommerce-error')) { setTimeout(function () { n.classList.add('is-gone'); }, 6000); }
 	});
 })();
+
+/* Hamburger drawer */
+(function () {
+	var burger = document.querySelector('.bs-burger');
+	var drawer = document.getElementById('bs-drawer');
+	if (!burger || !drawer) { return; }
+	var closeBtn = drawer.querySelector('.bs-drawer-close');
+	function open(e) {
+		drawer.hidden = false;
+		requestAnimationFrame(function () { drawer.classList.add('is-open'); });
+		burger.setAttribute('aria-expanded', 'true');
+		document.documentElement.classList.add('bs-lock');
+		if (e && e.detail === 0) { closeBtn.focus(); } // keyboard users only: avoids a focus ring after a tap
+	}
+	function close() {
+		drawer.classList.remove('is-open');
+		burger.setAttribute('aria-expanded', 'false');
+		document.documentElement.classList.remove('bs-lock');
+		setTimeout(function () { if (!drawer.classList.contains('is-open')) { drawer.hidden = true; } }, 260);
+	}
+	burger.addEventListener('click', open);
+	closeBtn.addEventListener('click', close);
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) { close(); } });
+	// A link tapped inside the drawer: keep the drawer up (the loading placeholder shows beneath) so there is no flash of the old page.
+	window.addEventListener('pageshow', function () { drawer.hidden = true; drawer.classList.remove('is-open'); document.documentElement.classList.remove('bs-lock'); });
+	// Resize to desktop: make sure nothing is left locked.
+	matchMedia('(min-width: 901px)').addEventListener('change', function (m) { if (m.matches) { drawer.hidden = true; drawer.classList.remove('is-open'); document.documentElement.classList.remove('bs-lock'); } });
+})();

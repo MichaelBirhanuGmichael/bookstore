@@ -111,6 +111,9 @@ add_action( 'storefront_header', function () {
 			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
 			<span class="bs-cart-count"><?php echo (int) WC()->cart->get_cart_contents_count(); ?></span>
 		</a>
+		<button type="button" class="bs-burger" aria-label="<?php esc_attr_e( 'Menu', 'bookstore' ); ?>" aria-expanded="false" aria-controls="bs-drawer">
+			<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+		</button>
 	</div>
 	<?php
 }, 20 );
@@ -238,9 +241,37 @@ add_filter( 'woocommerce_loop_add_to_cart_link', function ( $html, $product ) {
 	return '<a class="button" href="' . esc_url( $product->get_permalink() ) . '">' . esc_html__( 'View book', 'bookstore' ) . '</a>';
 }, 10, 2 );
 
-/* ---------- Phone: menu row sits under the sticky header (keeps the sticky part short) ---------- */
-add_action( 'storefront_before_content', function () {
-	echo '<nav class="bs-nav-m" aria-label="' . esc_attr__( 'Main', 'bookstore' ) . '">';
-	foreach ( bookstore_nav_links() as $label => $url ) { echo '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>'; }
-	echo '</nav>';
-}, 5 );
+
+/* ---------- Phone menu drawer (outside the header: the header's blur would otherwise trap a fixed child) ---------- */
+add_action( 'wp_footer', function () {
+	$me = wp_get_current_user();
+	?>
+	<div class="bs-drawer" id="bs-drawer" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Menu', 'bookstore' ); ?>" hidden>
+		<div class="bs-drawer-top">
+			<a class="bs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
+			<button type="button" class="bs-drawer-close" aria-label="<?php esc_attr_e( 'Close menu', 'bookstore' ); ?>">
+				<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+			</button>
+		</div>
+		<nav class="bs-drawer-links" aria-label="<?php esc_attr_e( 'Main', 'bookstore' ); ?>">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'bookstore' ); ?></a>
+			<?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
+			<a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Cart', 'bookstore' ); ?></a>
+			<?php if ( $me->exists() ) : ?>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'My orders', 'bookstore' ); ?></a>
+			<?php endif; ?>
+		</nav>
+		<div class="bs-drawer-foot">
+			<?php if ( $me->exists() ) : ?>
+				<p><?php echo esc_html( sprintf( __( 'Signed in as %s', 'bookstore' ), $me->first_name ?: $me->display_name ) ); ?></p>
+				<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php esc_html_e( 'My account', 'bookstore' ); ?></a>
+				<a class="bs-drawer-small" href="<?php echo esc_url( wc_logout_url() ); ?>"><?php esc_html_e( 'Sign out', 'bookstore' ); ?></a>
+			<?php else : ?>
+				<p><?php esc_html_e( 'Sign in to order books and follow your delivery.', 'bookstore' ); ?></p>
+				<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php esc_html_e( 'Sign in', 'bookstore' ); ?></a>
+				<a class="bs-drawer-small" href="<?php echo esc_url( add_query_arg( 'action', 'register', wc_get_page_permalink( 'myaccount' ) ) ); ?>"><?php esc_html_e( 'Create an account', 'bookstore' ); ?></a>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+} );

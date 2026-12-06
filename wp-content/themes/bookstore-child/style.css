@@ -433,3 +433,34 @@ button:active, .button:active, input[type="submit"]:active, #place_order:active 
 .site-header, .home.blog .site-header, .home.page .site-header { margin-bottom: 0 !important; }
 .bs-brand { white-space: nowrap; }
 @media (max-width: 520px) { .bs-brand { font-size: 1.45rem; } .bs-announce { font-size: .8rem; padding: .45rem .8rem; } }
+
+/* =====================================================================
+   Hamburger menu (phones and small tablets)
+   ===================================================================== */
+.bs-burger { display: none; }
+.bs-drawer { display: none; }
+@media (max-width: 900px) {
+  .bs-nav-m { display: none !important; }
+  .site-header .col-full.bs-header { grid-template-columns: 1fr auto auto auto; column-gap: .35rem; }
+  .bs-burger { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; color: var(--bs-ink); filter: none !important; }
+  .bs-burger:hover { background: rgba(29,26,22,.07) !important; color: var(--bs-ink); transform: none; }
+  .bs-home { padding-top: .9rem; }
+
+  .bs-drawer { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 3000; background: rgba(251, 249, 244, .96); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+    padding: 0 1.5rem env(safe-area-inset-bottom); transform: translateY(-12px); opacity: 0; transition: opacity .25s var(--bs-ease), transform .3s var(--bs-ease); overflow-y: auto; }
+  .bs-drawer[hidden] { display: none; }
+  .bs-drawer.is-open { opacity: 1; transform: none; }
+  .bs-drawer-top { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; }
+  .bs-drawer-close { width: 2.75rem; height: 2.75rem; padding: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; color: var(--bs-ink); filter: none !important; }
+  .bs-drawer-close:hover { background: rgba(29,26,22,.07) !important; transform: none; }
+  .bs-drawer-links { display: flex; flex-direction: column; margin-top: .75rem; }
+  .bs-drawer-links a { font-family: var(--bs-serif); font-weight: 600; font-size: 1.55rem; letter-spacing: -.01em; color: var(--bs-ink); text-decoration: none; padding: 1rem 0; border-bottom: 1px solid var(--bs-line); display: flex; justify-content: space-between; }
+  .bs-drawer-links a::after { content: "\203A"; color: var(--bs-muted); font-family: var(--bs-sans); font-weight: 400; }
+  .bs-drawer-links a:active { color: var(--bs-accent); }
+  .bs-drawer-foot { margin-top: auto; padding: 1.5rem 0 1.75rem; display: flex; flex-direction: column; gap: .9rem; }
+  .bs-drawer-foot p { margin: 0; color: var(--bs-muted); }
+  .bs-drawer-foot .button { text-align: center; display: block; padding: 1rem 1.5rem; }
+  .bs-drawer-small { text-align: center; color: var(--bs-muted); text-underline-offset: .2em; }
+}
+html.bs-lock, html.bs-lock body { overflow: hidden !important; }
+@media (prefers-reduced-motion: reduce) { .bs-drawer { transition: none; } }
