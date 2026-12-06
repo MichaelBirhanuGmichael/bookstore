@@ -235,3 +235,14 @@ html { scroll-padding-top: 9rem; }
 #books, #author { scroll-margin-top: 9rem; }
 /* overflow:hidden on these makes them scroll containers and breaks position:sticky */
 html, body, #page { overflow: visible !important; overflow-x: clip !important; }
+
+/* One-row header: brand | menu | search | cart */
+.site-header .col-full.bs-header { grid-template-columns: auto auto minmax(0,1fr) auto; gap: 2rem; padding-top: .9rem; padding-bottom: .9rem; }
+.bs-nav { margin: 0 !important; }
+.bs-nav a { white-space: nowrap; }
+.bs-nav .col-full { padding: 0; }
+.bs-nav { display: flex; gap: 1.6rem; }
+.bs-search { max-width: none; justify-self: stretch; }
+@media (max-width: 900px) { .site-header .col-full.bs-header { grid-template-columns: 1fr auto; row-gap: .7rem; } .bs-search { grid-column: 1 / -1; grid-row: 2; } .bs-nav { grid-column: 1 / -1; grid-row: 3; overflow-x: auto; } }
+.bs-nav::before, .bs-nav::after, .bs-search::before, .bs-search::after, .bs-header > *::before, .bs-header > *::after { display: none !important; content: none !important; }
+.bs-cart-count::before, .bs-cart-count::after { display: none !important; }

@@ -51,6 +51,9 @@ add_action( 'storefront_header', function () {
 	?>
 	<div class="col-full bs-header">
 		<a class="bs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
+		<nav class="bs-nav" aria-label="<?php esc_attr_e( 'Main', 'bookstore' ); ?>">
+			<?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
+		</nav>
 		<form class="bs-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 			<label class="screen-reader-text" for="bs-s"><?php esc_html_e( 'Search books', 'bookstore' ); ?></label>
@@ -62,9 +65,6 @@ add_action( 'storefront_header', function () {
 			<span class="bs-cart-count"><?php echo (int) WC()->cart->get_cart_contents_count(); ?></span>
 		</a>
 	</div>
-	<nav class="bs-nav" aria-label="<?php esc_attr_e( 'Main', 'bookstore' ); ?>"><div class="col-full">
-		<?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
-	</div></nav>
 	<?php
 }, 20 );
 add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
