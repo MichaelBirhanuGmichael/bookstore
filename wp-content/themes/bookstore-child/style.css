@@ -712,3 +712,28 @@ table.woocommerce-cart-form__contents td.actions { padding: .2rem 0 0 !important
 }
 .woocommerce-cart .entry-content > .woocommerce > .bs-empty { grid-column: 1 / -1; justify-self: center; }
 .bs-empty-icon .bs-cart-icon { width: 2.4rem; height: 2.2rem; }
+
+/* Cart layout fixes: no stretched rows, tidy placement */
+.woocommerce-cart .entry-content > .woocommerce { align-content: start; grid-auto-rows: min-content; min-height: 0; }
+.woocommerce-cart .woocommerce-notices-wrapper:empty { display: none; }
+.woocommerce-cart-form { grid-row: 1; }
+.woocommerce-cart .cart-collaterals { grid-row: 1; align-self: start; }
+.woocommerce-cart .woocommerce-notices-wrapper:not(:empty) ~ .woocommerce-cart-form, .woocommerce-cart .woocommerce-notices-wrapper:not(:empty) ~ .cart-collaterals { grid-row: 2; }
+.woocommerce-cart .entry-header { margin-bottom: 0; }
+.woocommerce-cart .entry-title { margin: 1.5rem 0 1.5rem; }
+.woocommerce-cart .entry-content { margin-top: 0; padding-top: 0; }
+.woocommerce-cart .hentry { margin-bottom: 0; }
+.bs-continue { margin: .4rem 0 0; }
+.bs-continue a { color: var(--bs-accent); font-weight: 500; text-decoration: none; }
+.bs-continue a:hover { text-decoration: underline; }
+
+/* Card refinements and quantity stepper */
+table.woocommerce-cart-form__contents tr.cart_item { grid-template-columns: 6.5rem minmax(0, 1fr) auto; grid-template-areas: "thumb name remove" "thumb price price" "thumb qty sub"; padding: 1.3rem; gap: .5rem 1.6rem; }
+table.woocommerce-cart-form__contents .product-name { font-size: 1.5rem; }
+table.woocommerce-cart-form__contents .product-subtotal { font-size: 1.25rem; }
+.bs-stepper { display: inline-flex; align-items: center; background: var(--bs-tile); border-radius: 999px; padding: .2rem; }
+.bs-stepper button { width: 2.3rem; height: 2.3rem; border: 0; border-radius: 50%; background: transparent; color: var(--bs-ink); font-size: 1.25rem; line-height: 1; cursor: pointer; transition: background .2s ease; }
+.bs-stepper button:hover { background: #fff; }
+.bs-stepper .qty { width: 2.6rem !important; height: 2.3rem !important; background: transparent !important; padding: 0; border: 0 !important; -moz-appearance: textfield; text-align: center; }
+.bs-stepper .qty::-webkit-outer-spin-button, .bs-stepper .qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.woocommerce-cart .cart-collaterals { max-width: 440px; justify-self: end; width: 100%; }

@@ -409,3 +409,30 @@ add_action( 'woocommerce_cart_totals_after_shipping', function () {
 	}
 	echo '</td></tr>';
 } );
+
+// Cart and checkout always use the delivery address saved in the customer's Profile.
+add_action( 'template_redirect', function () {
+	if ( ! is_user_logged_in() || ! function_exists( 'is_cart' ) || ! ( is_cart() || is_checkout() ) || ! WC()->customer ) { return; }
+	$uid   = get_current_user_id();
+	$state = get_user_meta( $uid, 'shipping_state', true );
+	$city  = get_user_meta( $uid, 'shipping_city', true );
+	if ( ! $state ) { return; }
+	$c = WC()->customer;
+	if ( 'ET' !== $c->get_shipping_country() || $state !== $c->get_shipping_state() || $city !== $c->get_shipping_city() ) {
+		$c->set_shipping_country( 'ET' );
+		$c->set_shipping_state( $state );
+		$c->set_shipping_city( $city );
+		$c->set_shipping_postcode( '' );
+		$c->save();
+		WC()->cart->calculate_totals();
+	}
+}, 20 );
+
+add_filter( 'gettext', function ( $text, $original, $domain ) {
+	if ( 'woocommerce' === $domain && 'Shipment' === $original ) { return __( 'Delivery', 'bookstore' ); }
+	return $text;
+}, 10, 3 );
+
+add_action( 'woocommerce_after_cart_table', function () {
+	echo '<p class="bs-continue"><a href="' . esc_url( home_url( '/#books' ) ) . '">&larr; ' . esc_html__( 'Continue shopping', 'bookstore' ) . '</a></p>';
+} );

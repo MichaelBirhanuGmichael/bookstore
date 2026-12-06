@@ -111,3 +111,35 @@
 		}, 500);
 	});
 })();
+
+// Cart: − / + quantity buttons around the number field.
+(function () {
+	function wrap() {
+		document.querySelectorAll('.woocommerce-cart-form .quantity:not(.bs-stepper)').forEach(function (box) {
+			var input = box.querySelector('input.qty');
+			if (!input) { return; }
+			box.classList.add('bs-stepper');
+			var minus = document.createElement('button');
+			var plus = document.createElement('button');
+			minus.type = plus.type = 'button';
+			minus.textContent = '−'; plus.textContent = '+';
+			minus.setAttribute('aria-label', 'Fewer'); plus.setAttribute('aria-label', 'More');
+			function bump(d) {
+				var min = input.min === '' ? 0 : parseInt(input.min, 10);
+				var max = input.max === '' ? Infinity : parseInt(input.max, 10);
+				var v = Math.min(max, Math.max(min, (parseInt(input.value, 10) || 0) + d));
+				if (v === (parseInt(input.value, 10) || 0)) { return; }
+				input.value = v;
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+			}
+			minus.addEventListener('click', function () { bump(-1); });
+			plus.addEventListener('click', function () { bump(1); });
+			box.insertBefore(minus, input);
+			box.appendChild(plus);
+		});
+	}
+	wrap();
+	// WooCommerce replaces the cart markup after an update; wrap again.
+	document.body.addEventListener('updated_cart_totals', wrap);
+	new MutationObserver(wrap).observe(document.body, { childList: true, subtree: true });
+})();
