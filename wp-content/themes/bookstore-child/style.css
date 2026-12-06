@@ -529,6 +529,13 @@ html.bs-lock, html.bs-lock body { overflow: hidden !important; }
 @media (min-width: 900px) { .single-product div.product .images, .single-product div.product .woocommerce-product-gallery, .single-product div.product .bs-gallery { align-self: start; position: sticky; top: 7rem; } }
 @media (min-width: 900px) { .single-product div.product .bs-single-cover, .single-product div.product .woocommerce-product-gallery { align-self: start !important; grid-row: 1 / span 6; position: sticky; top: 7rem; } }
 .single-product div.product .bs-single-cover, .single-product div.product .woocommerce-product-gallery { position: relative !important; top: auto !important; }
+/* Desktop: the cover stays put while the details, description and reviews scroll past. Sized so it always fits the window. */
+@media (min-width: 900px) {
+  .single-product div.product .bs-single-cover, .single-product div.product .woocommerce-product-gallery {
+    position: sticky !important; top: 6.5rem !important; align-self: start !important;
+    width: min(100%, max(18rem, calc((100vh - 15rem) / 1.5 + 6rem))) !important; margin-inline: auto !important;
+  }
+}
 
 /* =====================================================================
    My account: sidebar + content, Apple-style cards
@@ -883,3 +890,6 @@ form.checkout #order_review::before { content: "Order summary"; display: block; 
 @media (max-width: 560px) {
   .woocommerce-billing-fields__field-wrapper, .woocommerce-shipping-fields__field-wrapper { grid-template-columns: 1fr; }
 }
+
+/* Storefront clears floats with overflow:hidden on the product container; that makes it a scroll container and stops the cover from sticking. */
+.single-product div.product { overflow: visible !important; }
