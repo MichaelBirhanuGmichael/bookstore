@@ -809,3 +809,8 @@ table.woocommerce-cart-form__contents tr.cart_item.is-removing { opacity: 0; tra
 html.bs-qty-sync .woocommerce-notices-wrapper { display: none !important; }
 .bs-stepper button:focus, .bs-stepper button:focus-visible { outline: 0 !important; box-shadow: none !important; }
 .bs-stepper button:focus-visible { background: #fff !important; }
+
+/* WooCommerce's blocking overlay must not show a busy cursor or swallow clicks */
+.woocommerce-cart .blockUI, .woocommerce-cart .blockUI.blockOverlay, .woocommerce-cart .blockUI.blockMsg { cursor: default !important; pointer-events: none !important; }
+html.bs-qty-sync, html.bs-qty-sync * { cursor: auto; }
+html.bs-qty-sync a, html.bs-qty-sync button { cursor: pointer; }
