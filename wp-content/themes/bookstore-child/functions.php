@@ -281,3 +281,65 @@ add_filter( 'woocommerce_account_menu_items', function ( $items ) {
 	unset( $items['downloads'] );
 	return $items;
 } );
+
+/* ---------------------------------------------------------------------
+ * Account: one delivery address (no billing card) and a phone number.
+ * The phone lives in the billing_phone field so checkout can reuse it.
+ * ------------------------------------------------------------------ */
+
+// Normalise an Ethiopian mobile number to +2519XXXXXXXX / +2517XXXXXXXX, or return '' if invalid.
+function bookstore_normalize_phone( $raw ) {
+	$d = preg_replace( '/[\s\-\(\)\.]/', '', (string) $raw );
+	if ( preg_match( '/^(?:\+?251|0)([79]\d{8})$/', $d, $m ) ) {
+		return '+251' . $m[1];
+	}
+	return '';
+}
+
+add_filter( 'woocommerce_my_account_get_addresses', function ( $addresses ) {
+	unset( $addresses['billing'] );
+	return $addresses;
+} );
+
+add_action( 'template_redirect', function () {
+	if ( is_account_page() && 'billing' === get_query_var( 'edit-address' ) ) {
+		wp_safe_redirect( wc_get_endpoint_url( 'edit-address', 'shipping', wc_get_page_permalink( 'myaccount' ) ) );
+		exit;
+	}
+} );
+
+add_filter( 'gettext', function ( $text, $original, $domain ) {
+	if ( 'woocommerce' === $domain && function_exists( 'is_account_page' ) && is_account_page() ) {
+		if ( 'Shipping address' === $original ) { return __( 'Delivery address', 'bookstore' ); }
+		if ( 'The following addresses will be used on the checkout page by default.' === $original ) { return __( 'This address is used for your deliveries.', 'bookstore' ); }
+	}
+	return $text;
+}, 10, 3 );
+
+add_action( 'woocommerce_edit_account_form', function () {
+	$phone = get_user_meta( get_current_user_id(), 'billing_phone', true );
+	if ( isset( $_POST['bs_phone'] ) ) { $phone = wp_unslash( $_POST['bs_phone'] ); } // phpcs:ignore WordPress.Security.NonceVerification
+	?>
+	<p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
+		<label for="bs_phone"><?php esc_html_e( 'Phone number', 'bookstore' ); ?>&nbsp;<span class="required">*</span></label>
+		<input type="tel" class="woocommerce-Input woocommerce-Input--text input-text" name="bs_phone" id="bs_phone" autocomplete="tel" inputmode="tel" placeholder="+251 9XX XXX XXX" value="<?php echo esc_attr( $phone ); ?>" />
+		<span><em><?php esc_html_e( 'We call this number if there is a problem delivering your order.', 'bookstore' ); ?></em></span>
+	</p>
+	<?php
+} );
+
+add_action( 'woocommerce_save_account_details_errors', function ( $errors ) {
+	// phpcs:ignore WordPress.Security.NonceVerification
+	$raw = isset( $_POST['bs_phone'] ) ? wp_unslash( $_POST['bs_phone'] ) : '';
+	if ( '' === trim( $raw ) ) {
+		$errors->add( 'bs_phone', __( 'Please enter your phone number.', 'bookstore' ) );
+	} elseif ( '' === bookstore_normalize_phone( $raw ) ) {
+		$errors->add( 'bs_phone', __( 'Please enter a valid Ethiopian mobile number, for example 0911 234 567 or +251 911 234 567.', 'bookstore' ) );
+	}
+} );
+
+add_action( 'woocommerce_save_account_details', function ( $user_id ) {
+	// phpcs:ignore WordPress.Security.NonceVerification
+	$phone = isset( $_POST['bs_phone'] ) ? bookstore_normalize_phone( wp_unslash( $_POST['bs_phone'] ) ) : '';
+	if ( $phone ) { update_user_meta( $user_id, 'billing_phone', $phone ); }
+} );
