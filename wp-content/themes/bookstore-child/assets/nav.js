@@ -103,8 +103,11 @@
 	document.addEventListener('change', function (e) {
 		var q = e.target;
 		if (!q.matches || !q.matches('.woocommerce-cart-form input.qty')) { return; }
+		bsInstantTotals();
 		clearTimeout(timer);
 		timer = setTimeout(function () {
+			document.documentElement.classList.add('bs-qty-sync');
+			setTimeout(function () { document.documentElement.classList.remove('bs-qty-sync'); }, 20000);
 			var btn = document.querySelector('.woocommerce-cart-form [name="update_cart"]');
 			if (!btn) { return; }
 			btn.disabled = false;
@@ -127,7 +130,7 @@
 			minus.textContent = '−'; plus.textContent = '+';
 			minus.setAttribute('aria-label', 'Fewer'); plus.setAttribute('aria-label', 'More');
 			function bump(d) {
-				var min = input.min === '' ? 0 : parseInt(input.min, 10);
+				var min = Math.max(1, input.min === '' ? 1 : parseInt(input.min, 10));
 				var max = input.max === '' ? Infinity : parseInt(input.max, 10);
 				var v = Math.min(max, Math.max(min, (parseInt(input.value, 10) || 0) + d));
 				if (v === (parseInt(input.value, 10) || 0)) { return; }
@@ -153,3 +156,26 @@ document.addEventListener('click', function (e) {
 	var row = a.closest('tr.cart_item');
 	if (row) { row.classList.add('is-removing'); }
 }, true);
+
+
+// Cart: show new line price, totals and badge the instant a quantity changes; the server syncs quietly afterwards.
+function bsMoney(n) { return 'Br ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function bsNum(s) { var m = String(s || '').replace(/,/g, '').match(/[0-9]+(.[0-9]+)?/); return m ? parseFloat(m[0]) : 0; }
+function bsInstantTotals() {
+	var sub = 0, count = 0;
+	document.querySelectorAll('.woocommerce-cart-form tr.cart_item').forEach(function (row) {
+		var q = row.querySelector('input.qty');
+		var unit = bsNum((row.querySelector('.product-price') || {}).textContent);
+		var qty = q ? (parseInt(q.value, 10) || 0) : 0;
+		var cell = row.querySelector('.product-subtotal');
+		if (cell && unit) { cell.textContent = bsMoney(unit * qty); }
+		if (!row.classList.contains('is-removing')) { sub += unit * qty; count += qty; }
+	});
+	var subCell = document.querySelector('.cart_totals .cart-subtotal td');
+	if (subCell) { subCell.textContent = bsMoney(sub); }
+	var ship = bsNum((document.querySelector('.cart_totals tr.shipping .amount, .cart_totals tr.woocommerce-shipping-totals .amount') || {}).textContent);
+	var tot = document.querySelector('.cart_totals .order-total td strong, .cart_totals .order-total td');
+	if (tot) { tot.textContent = bsMoney(sub + ship); }
+	var badge = document.querySelector('.bs-cart-count');
+	if (badge) { badge.textContent = count; badge.setAttribute('data-n', count); }
+}

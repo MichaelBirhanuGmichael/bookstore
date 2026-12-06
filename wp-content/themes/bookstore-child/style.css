@@ -803,3 +803,9 @@ table.woocommerce-cart-form__contents tr.cart_item.is-removing { opacity: 0; tra
 
 /* Toasts float above the page, so they must never move the cart layout */
 .woocommerce-cart .woocommerce-cart-form, .woocommerce-cart .cart-collaterals { grid-row: 1 !important; }
+
+/* Quantity changes are instant and quiet: no dimming, no "Cart updated" toast, no focus ring after a click */
+.woocommerce-cart .cart_totals:has(> .blockUI), .woocommerce-cart .woocommerce-cart-form:has(> .blockUI) { opacity: 1 !important; }
+html.bs-qty-sync .woocommerce-notices-wrapper { display: none !important; }
+.bs-stepper button:focus, .bs-stepper button:focus-visible { outline: 0 !important; box-shadow: none !important; }
+.bs-stepper button:focus-visible { background: #fff !important; }
