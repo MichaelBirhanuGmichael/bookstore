@@ -454,3 +454,4 @@ add_action( 'woocommerce_after_cart_table', function () {
 } );
 
 require_once get_stylesheet_directory() . '/inc/checkout.php';
+require_once get_stylesheet_directory() . '/inc/admin.php';

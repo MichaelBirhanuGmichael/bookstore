@@ -58,6 +58,9 @@ update_option( 'woocommerce_cod_settings', [
 	'instructions' => __( 'Please have the exact amount ready when the courier arrives.', 'bookstore' ),
 	'enable_for_methods' => [], 'enable_for_virtual' => 'no',
 ] );
+update_option( 'woocommerce_new_order_settings', array_merge( (array) get_option( 'woocommerce_new_order_settings', [] ), [
+	'enabled' => 'yes', 'subject' => '[{site_title}] New order #{order_number} from {order_billing_full_name}',
+	'heading' => 'New order #{order_number}' ] ) );
 update_option( 'woocommerce_bacs_settings', [ 'enabled' => 'no' ] );
 update_option( 'woocommerce_cheque_settings', [ 'enabled' => 'no' ] );
 
