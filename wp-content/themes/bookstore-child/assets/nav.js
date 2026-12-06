@@ -43,7 +43,7 @@
 	document.addEventListener('submit', function (e) {
 		if (e.defaultPrevented) { return; }
 		var f = e.target;
-		if (f.matches && (f.matches('.woocommerce-cart-form') || f.matches('.single-product form.cart:not(.variations_form)'))) { return; } // quantity updates and add-to-cart happen in place
+		if (f.matches && (f.matches('.woocommerce-cart-form') || f.matches('.single-product form.cart:not(.variations_form)') || f.matches('form.checkout'))) { return; } // these submit in the background (checkout shows its own errors in place)
 		var btn = e.submitter || f.querySelector('button[type=submit], input[type=submit]');
 		start(btn);
 		// Preserve native submission and button behavior; don't lock a button if

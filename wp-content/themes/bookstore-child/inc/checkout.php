@@ -29,8 +29,15 @@ add_filter( 'woocommerce_checkout_fields', function ( $f ) {
 		unset( $f['shipping'][ $k ] );
 	}
 	$f['shipping']['shipping_country'] = array( 'type' => 'hidden', 'default' => 'ET', 'required' => false, 'priority' => 5 );
-	$f['shipping']['shipping_first_name']['class'] = array( 'form-row-first' );
-	$f['shipping']['shipping_last_name']['class']  = array( 'form-row-last' );
+	// The recipient is the person in "Your details": no second name block.
+	unset( $f['shipping']['shipping_first_name'], $f['shipping']['shipping_last_name'] );
+	// Region and city side by side, then the street or landmark.
+	$f['shipping']['shipping_state']['priority']     = 10;
+	$f['shipping']['shipping_state']['class']        = array( 'form-row-first' );
+	$f['shipping']['shipping_city']['priority']      = 20;
+	$f['shipping']['shipping_city']['class']         = array( 'form-row-last' );
+	$f['shipping']['shipping_address_1']['priority'] = 30;
+	$f['shipping']['shipping_address_1']['class']    = array( 'form-row-wide' );
 
 	// Courier note replaces WooCommerce's generic "Order notes".
 	$f['order']['order_comments']['label']       = __( 'Note for the courier (optional)', 'bookstore' );
@@ -65,6 +72,8 @@ add_filter( 'woocommerce_checkout_get_value', function ( $value, $input ) {
 
 // --- Validation -------------------------------------------------------------
 add_filter( 'woocommerce_checkout_posted_data', function ( $data ) {
+	$data['shipping_first_name'] = $data['billing_first_name'] ?? '';
+	$data['shipping_last_name']  = $data['billing_last_name'] ?? '';
 	if ( ! empty( $data['billing_phone'] ) ) {
 		$n = bookstore_normalize_phone( $data['billing_phone'] );
 		if ( $n ) { $data['billing_phone'] = $n; }

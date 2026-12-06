@@ -842,7 +842,10 @@ form.checkout #order_review::before { content: "Order summary"; display: block; 
 .woocommerce-billing-fields, .woocommerce-shipping-fields, .woocommerce-additional-fields { background: var(--bs-tile); border-radius: 24px; padding: clamp(1.2rem, 2.4vw, 1.9rem); margin: 0; }
 .woocommerce-billing-fields h3, .woocommerce-shipping-fields h3 { font-size: 1.35rem; margin: 0 0 1.1rem; }
 .woocommerce-additional-fields h3 { display: none; }
-#ship-to-different-address { display: none !important; }
+#billing_country_field, #shipping_country_field { display: none !important; }
+#ship-to-different-address { margin: 0 0 1.1rem; font-size: 0; line-height: 0; }
+#ship-to-different-address label, #ship-to-different-address input { display: none !important; }
+#ship-to-different-address::before { content: "Delivery address"; display: block; font-family: var(--bs-serif, inherit); font-size: 1.35rem; line-height: 1.2; font-weight: 600; color: var(--bs-ink); }
 .woocommerce-shipping-fields .shipping_address { display: block !important; }
 .woocommerce-billing-fields__field-wrapper, .woocommerce-shipping-fields__field-wrapper, .woocommerce-additional-fields__field-wrapper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
 .woocommerce-checkout .form-row { float: none !important; width: 100% !important; margin: 0 !important; padding: 0; }
@@ -900,3 +903,11 @@ form.checkout #order_review::before { content: "Order summary"; display: block; 
 @media (max-width: 480px) { .woocommerce-notices-wrapper > .bs-toast { flex-wrap: wrap; } }
 .single-product form.cart .button.is-adding { opacity: .7; cursor: default; }
 .woocommerce-notices-wrapper { width: min(680px, calc(100% - 1.5rem)); }
+
+/* Checkout: payment block without nested boxes or stray background strips */
+#payment, #payment .form-row, #payment .place-order, #payment div.payment_box, #payment div.payment_box p { background: transparent !important; }
+#payment div.payment_box { padding: .6rem 0 0 !important; font-size: .92rem; line-height: 1.5; }
+#payment div.payment_box p { margin: 0; padding: 0; }
+#payment ul.payment_methods li { padding: 1rem 1.1rem; }
+.woocommerce-checkout .woocommerce-privacy-policy-text { margin: .3rem 0 1.1rem; }
+.woocommerce-checkout .woocommerce-privacy-policy-text p { margin: 0; }
