@@ -43,7 +43,7 @@
 	document.addEventListener('submit', function (e) {
 		if (e.defaultPrevented) { return; }
 		var f = e.target;
-		if (f.matches && (f.matches('.woocommerce-cart-form') || f.matches('.single-product form.cart:not(.variations_form)') || f.matches('form.checkout'))) { return; } // these submit in the background (checkout shows its own errors in place)
+		if (f.matches && (f.matches('.woocommerce-cart-form') || f.matches('.single-product form.cart:not(.variations_form)') || f.matches('form.checkout') || f.matches('.bs-payform'))) { return; } // these submit in the background (checkout and payment answer in place)
 		var btn = e.submitter || f.querySelector('button[type=submit], input[type=submit]');
 		start(btn);
 		// Preserve native submission and button behavior; don't lock a button if
@@ -210,3 +210,135 @@ document.addEventListener('submit', function (e) {
 		.catch(function () { f.submit(); })
 		.then(function () { if (btn) { btn.disabled = false; btn.classList.remove('is-adding'); } });
 });
+
+// Header account menu: close it on an outside click or Escape.
+document.addEventListener('click', function (e) {
+	document.querySelectorAll('.bs-me[open]').forEach(function (m) { if (!m.contains(e.target)) { m.removeAttribute('open'); } });
+});
+document.addEventListener('keydown', function (e) {
+	if (e.key !== 'Escape') { return; }
+	document.querySelectorAll('.bs-me[open]').forEach(function (m) { m.removeAttribute('open'); m.querySelector('summary').focus(); });
+});
+
+// Phone boxes: check the number while it is typed. Ethio telecom starts 09, Safaricom 07.
+(function () {
+	var text = window.bsPhone;
+	var boxes = '#billing_phone, #bs_phone, #bs-phone';
+	if (!text) { return; }
+
+	// Keep digits, spaces and a leading +, and stop at the length of a full number.
+	function clean(value) {
+		var digits = value.replace(/\D/g, '');
+		var max = digits.indexOf('251') === 0 ? 12 : digits.charAt(0) === '0' ? 10 : 9;
+		var count = 0;
+		var out = value.trim().charAt(0) === '+' ? '+' : '';
+		value.split('').forEach(function (c) {
+			if (/\d/.test(c)) { if (count < max) { out += c; count++; } } else if (c === ' ' && count && count < max) { out += c; }
+		});
+		return out;
+	}
+
+	function check(box, done) {
+		var n = box.value.replace(/[\s\-().]/g, '');
+		var full = /^(?:\+?251|0)?[79]\d{8}$/.exec(n);
+		// Could it still become a real number?
+		var start = /^(?:0|\+|\+2|\+25|2|25)?$|^(?:\+?251|0)?(?:[79]\d{0,8})?$/.test(n);
+		var wrong = !!n && !full && (done || !start);
+		var note = box.parentNode.querySelector('.bs-phone-note');
+		if (!note) {
+			note = document.createElement('small');
+			note.className = 'bs-phone-note';
+			note.setAttribute('aria-live', 'polite');
+			box.parentNode.appendChild(note);
+		}
+		note.textContent = wrong ? text.bad : '';
+		box.setAttribute('aria-invalid', wrong ? 'true' : 'false');
+		box.setCustomValidity(n && !full ? text.bad : '');
+		var row = box.closest('.form-row');
+		if (row && (wrong || full)) {
+			row.classList.toggle('woocommerce-invalid', wrong);
+			row.classList.toggle('woocommerce-validated', !wrong);
+		}
+	}
+
+	document.addEventListener('input', function (e) {
+		if (!e.target.matches(boxes)) { return; }
+		var value = clean(e.target.value);
+		if (value !== e.target.value) { e.target.value = value; }
+		check(e.target, false);
+	});
+	document.addEventListener('focusout', function (e) { if (e.target.matches(boxes)) { check(e.target, true); } });
+	document.querySelectorAll(boxes).forEach(function (box) { if (box.value) { check(box, true); } });
+})();
+
+// Delivery address: in Addis Ababa the town box becomes a sub-city list.
+(function () {
+	var text = window.bsPlace;
+	var pairs = [['shipping_state', 'shipping_city'], ['bs_region', 'bs_city']];
+	if (!text) { return; }
+
+	// Every list can be searched, by its Amharic or English name.
+	function match(params, data) {
+		var term = (params.term || '').trim().toLowerCase();
+		if (!data.id) { return null; } // "Choose…" is a hint in the box, not a choice
+		if (!term) { return data; }
+		var both = data.text + ' ' + (data.id ? (text.english[data.id] || data.id) : '');
+		return both.toLowerCase().indexOf(term) > -1 ? data : null;
+	}
+	function searchable() {
+		var $ = window.jQuery;
+		if (!$ || !$.fn.selectWoo) { return; }
+		$('#shipping_state, #shipping_city, #bs_region, #bs_city, #bs-region').filter('select').each(function () {
+			var list = $(this);
+			if (list.data('bsSearch') && list.data('select2')) { return; }
+			if (list.data('select2')) { list.selectWoo('destroy'); }
+			list.selectWoo({ width: '100%', matcher: match, placeholder: list.find('option[value=""]').first().text(), language: { noResults: function () { return text.none; } } });
+			list.data('bsSearch', true);
+		});
+	}
+
+	function rename(id, name) {
+		var label = document.querySelector('label[for="' + id + '"]');
+		if (label && label.firstChild && label.firstChild.nodeType === 3) { label.firstChild.nodeValue = name + ' '; }
+	}
+
+	function apply(pair) {
+		var region = document.getElementById(pair[0]);
+		var field = document.getElementById(pair[1]);
+		if (!region || !field) { return; }
+		var addis = region.value === 'AA';
+		if (addis && field.tagName === 'INPUT') {
+			var list = document.createElement('select');
+			list.id = field.id;
+			list.name = field.name;
+			list.className = 'bs-subcity';
+			list.setAttribute('aria-required', 'true');
+			list.add(new Option(text.choose, ''));
+			var typed = field.value.trim().toLowerCase();
+			Object.keys(text.list).forEach(function (key) {
+				list.add(new Option(text.list[key], key, false, key.toLowerCase() === typed));
+			});
+			list.townBox = field;
+			field.parentNode.replaceChild(list, field);
+		} else if (!addis && field.townBox) {
+			if (window.jQuery && window.jQuery(field).data('select2')) { window.jQuery(field).selectWoo('destroy'); }
+			field.townBox.value = '';
+			field.parentNode.replaceChild(field.townBox, field);
+		}
+		rename(pair[1], addis ? text.subcity : text.city);
+	}
+	function all() { pairs.forEach(apply); searchable(); }
+
+	if (window.jQuery) {
+		// The region box is a searchable list that only reports changes through jQuery.
+		window.jQuery(document.body)
+			.on('change', '#shipping_state, #bs_region', all)
+			.on('country_to_state_changed updated_checkout', function () { setTimeout(all, 0); });
+	} else {
+		document.addEventListener('change', all);
+	}
+	all();
+	if (window.jQuery) { window.jQuery(all); }
+	window.addEventListener('load', all);
+})();
+

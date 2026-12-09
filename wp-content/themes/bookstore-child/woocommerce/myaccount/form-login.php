@@ -39,7 +39,7 @@ do_action( 'woocommerce_before_customer_login_form' ); ?>
 			<p class="form-row">
 				<?php wp_nonce_field( 'woocommerce-login', 'woocommerce-login-nonce' ); ?>
 				<input type="hidden" name="redirect" value="<?php echo esc_attr( $redirect_to ); ?>" />
-$				<button type="submit" class="woocommerce-button button woocommerce-form-login__submit" name="login" value="<?php esc_attr_e( 'Log in', 'woocommerce' ); ?>"><?php esc_html_e( 'Sign in', 'bookstore' ); ?></button>
+				<button type="submit" class="woocommerce-button button woocommerce-form-login__submit" name="login" value="<?php esc_attr_e( 'Log in', 'woocommerce' ); ?>"><?php esc_html_e( 'Sign in', 'bookstore' ); ?></button>
 			</p>
 			<p class="bs-auth-links">
 				<?php if ( 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) : ?><?php esc_html_e( 'New here?', 'bookstore' ); ?> <a href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create a new account', 'bookstore' ); ?></a> <span aria-hidden="true">|</span> <?php endif; ?>
@@ -78,7 +78,7 @@ $				<button type="submit" class="woocommerce-button button woocommerce-form-log
 			<p class="form-row">
 				<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>
 				<input type="hidden" name="redirect" value="<?php echo esc_attr( $redirect_to ); ?>" />
-$				<button type="submit" class="woocommerce-Button woocommerce-button button woocommerce-form-register__submit" name="register" value="<?php esc_attr_e( 'Register', 'woocommerce' ); ?>"><?php esc_html_e( 'Create account', 'bookstore' ); ?></button>
+				<button type="submit" class="woocommerce-Button woocommerce-button button woocommerce-form-register__submit" name="register" value="<?php esc_attr_e( 'Register', 'woocommerce' ); ?>"><?php esc_html_e( 'Create account', 'bookstore' ); ?></button>
 			</p>
 			<p class="bs-auth-links"><?php esc_html_e( 'Already have an account?', 'bookstore' ); ?> <a href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Sign in', 'bookstore' ); ?></a></p>
 			<?php do_action( 'woocommerce_register_form_end' ); ?>

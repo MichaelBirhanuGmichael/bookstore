@@ -14,7 +14,7 @@ $books = wc_get_products( array( 'status' => 'publish', 'limit' => 8, 'orderby' 
 		<span class="bs-empty-icon" aria-hidden="true"><span class="bs-cart-icon"></span></span>
 		<div>
 			<h2><?php esc_html_e( 'Your cart is empty', 'bookstore' ); ?></h2>
-			<p><?php esc_html_e( 'Pick a book and it will wait for you here. Printed copies, delivered to your door across Ethiopia.', 'bookstore' ); ?></p>
+			<p><?php esc_html_e( 'Pick a book and it will wait for you here.', 'bookstore' ); ?></p>
 		</div>
 	</div>
 

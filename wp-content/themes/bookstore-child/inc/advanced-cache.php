@@ -22,12 +22,13 @@ foreach ( array_keys( $_COOKIE ) as $bs_c ) {
 
 $bs_dir  = WP_CONTENT_DIR . '/cache/bs';
 if ( ! is_dir( $bs_dir ) && ! @mkdir( $bs_dir, 0775, true ) ) { return; }
-$bs_file = $bs_dir . '/' . md5( ( $_SERVER['HTTP_HOST'] ?? '' ) . $bs_path ) . '.html';
+$bs_file = $bs_dir . '/' . md5( ( $_SERVER['HTTP_HOST'] ?? '' ) . $bs_path . ( 'am' === ( $_COOKIE['bs_lang'] ?? '' ) ? '|am' : '' ) ) . '.html';
+header( 'Vary: Cookie' );
 
 // Theme files newer than the saved page? Then the saved page is out of date.
 $bs_theme = WP_CONTENT_DIR . '/themes/bookstore-child/';
 $bs_newest = 0;
-foreach ( [ 'style.css', 'functions.php', 'front-page.php', 'assets/nav.js' ] as $bs_f ) { $bs_newest = max( $bs_newest, (int) @filemtime( $bs_theme . $bs_f ) ); }
+foreach ( [ 'style.css', 'functions.php', 'front-page.php', 'assets/nav.js', 'inc/lang.php', 'inc/lang-am.php' ] as $bs_f ) { $bs_newest = max( $bs_newest, (int) @filemtime( $bs_theme . $bs_f ) ); }
 
 if ( is_file( $bs_file ) ) {
 	$bs_m = (int) filemtime( $bs_file );

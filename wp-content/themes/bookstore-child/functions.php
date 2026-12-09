@@ -8,6 +8,10 @@ add_action( 'wp_enqueue_scripts', function () {
 }, 20 );
 add_action( 'after_setup_theme', function () { load_child_theme_textdomain( 'bookstore', get_stylesheet_directory() . '/languages' ); } );
 
+function bookstore_logo() {
+	$id = (int) get_theme_mod( 'custom_logo' );
+	if ( $id ) { echo wp_get_attachment_image( $id, 'thumbnail', false, array( 'class' => 'bs-logo', 'alt' => '', 'loading' => 'eager' ) ); }
+}
 function bookstore_author() { return get_option( 'bookstore_author_name' ) ?: __( 'the author', 'bookstore' ); }
 
 /* Create the Bulk orders page once (Phase 4 fills in the form). */
@@ -87,26 +91,45 @@ function bookstore_nav_links() {
 	] );
 }
 add_action( 'storefront_before_header', function () {
-	echo '<div class="bs-announce">' . esc_html__( 'Printed books, delivered to your door across Ethiopia.', 'bookstore' ) . '</div>';
+	echo '<div class="bs-announce">' . esc_html__( 'Printed books, delivered in Addis Ababa and other parts of Ethiopia.', 'bookstore' ) . '</div>';
 } );
 add_action( 'storefront_header', function () {
 	?>
 	<div class="col-full bs-header">
-		<a class="bs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
+		<a class="bs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bookstore_logo(); bloginfo( 'name' ); ?></a>
 		<nav class="bs-nav" aria-label="<?php esc_attr_e( 'Main', 'bookstore' ); ?>">
 			<?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
 		</nav>
+		<div class="bs-find">
 		<form class="bs-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 			<label class="screen-reader-text" for="bs-s"><?php esc_html_e( 'Search books', 'bookstore' ); ?></label>
 			<input id="bs-s" type="search" name="s" placeholder="<?php esc_attr_e( 'Search books', 'bookstore' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
 			<input type="hidden" name="post_type" value="product">
 		</form>
+		<?php echo bookstore_lang_switch(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?>
+		</div>
 		<?php $me = wp_get_current_user(); ?>
+		<?php if ( $me->exists() ) : // signed in: the name opens a small menu ?>
+		<details class="bs-me">
+			<summary class="bs-account">
+				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>
+				<span><?php echo esc_html( $me->first_name ?: $me->display_name ); ?></span>
+				<svg class="bs-me-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+				<em class="screen-reader-text"><?php esc_html_e( 'Account menu', 'bookstore' ); ?></em>
+			</summary>
+			<div class="bs-me-menu">
+				<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php esc_html_e( 'My account', 'bookstore' ); ?></a>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'My orders', 'bookstore' ); ?></a>
+				<a href="<?php echo esc_url( wc_logout_url() ); ?>"><?php esc_html_e( 'Log out', 'bookstore' ); ?></a>
+			</div>
+		</details>
+		<?php else : ?>
 		<a class="bs-account" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
 			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>
-			<span><?php echo $me->exists() ? esc_html( $me->first_name ?: $me->display_name ) : esc_html__( 'Sign in', 'bookstore' ); ?></span>
+			<span><?php esc_html_e( 'Sign in', 'bookstore' ); ?></span>
 		</a>
+		<?php endif; ?>
 		<a class="bs-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'bookstore' ); ?>">
 			<span class="bs-cart-icon" aria-hidden="true"></span>
 			<span class="bs-cart-count" data-n="<?php echo (int) WC()->cart->get_cart_contents_count(); ?>"><?php echo (int) WC()->cart->get_cart_contents_count(); ?></span>
@@ -128,8 +151,8 @@ add_action( 'storefront_footer', function () {
 	?>
 	<div class="col-full bs-footer">
 		<div class="bs-footer-brand">
-			<strong><?php bloginfo( 'name' ); ?></strong>
-			<p><?php echo esc_html( sprintf( __( 'Printed books by %s, delivered to your door anywhere in Ethiopia.', 'bookstore' ), bookstore_author() ) ); ?></p>
+			<strong class="bs-foot-brand"><?php bookstore_logo(); bloginfo( 'name' ); ?></strong>
+			<p><?php echo esc_html( sprintf( __( 'Printed books by %s.', 'bookstore' ), bookstore_author() ) ); ?></p>
 		</div>
 		<nav class="bs-footer-col" aria-label="<?php esc_attr_e( 'Shop', 'bookstore' ); ?>">
 			<h2><?php esc_html_e( 'Shop', 'bookstore' ); ?></h2>
@@ -143,7 +166,6 @@ add_action( 'storefront_footer', function () {
 		</nav>
 		<div class="bs-footer-bar">
 			<span>&copy; <?php echo esc_html( gmdate( 'Y' ) . ' ' . get_bloginfo( 'name' ) ); ?></span>
-			<span><?php esc_html_e( 'Delivery across Ethiopia', 'bookstore' ); ?></span>
 		</div>
 	</div>
 	<?php
@@ -153,7 +175,7 @@ add_action( 'storefront_footer', function () {
 function bookstore_is_placeholder_image( $id ) {
 	if ( ! $id ) { return true; }
 	$f = get_attached_file( $id );
-	return $f && 0 === strpos( basename( $f ), 'cover-' ); // generated by setup.php
+	return $f && 0 === strpos( basename( $f ), 'cover-' ) && ' cover' === substr( get_the_title( $id ), -6 ); // generated by setup.php
 }
 function bookstore_cover_html( $product ) {
 	$palette = [ [ '#1f4d3f', '#e8d9a8' ], [ '#7b1f2c', '#f3e3c3' ], [ '#22385c', '#ecd9a6' ], [ '#3b2a20', '#e9c98a' ], [ '#4a3b66', '#efe0c2' ] ];
@@ -176,7 +198,7 @@ add_action( 'init', function () {
 /* ---------- Single book: delivery notes under the button ---------- */
 add_action( 'woocommerce_single_product_summary', function () {
 	$bulk = get_page_by_path( 'bulk-orders' );
-	echo '<ul class="bs-notes"><li>' . esc_html__( 'Printed copy, delivered to your door', 'bookstore' ) . '</li><li>' . esc_html__( 'Delivery across Ethiopia, with updates on your order', 'bookstore' ) . '</li>';
+	echo '<ul class="bs-notes"><li>' . esc_html__( 'Printed copy, delivered to your door', 'bookstore' ) . '</li><li>' . esc_html__( 'Delivery in Addis Ababa and other parts of Ethiopia, with updates on your order', 'bookstore' ) . '</li>';
 	if ( $bulk ) { echo '<li><a href="' . esc_url( get_permalink( $bulk ) ) . '">' . esc_html__( 'Need 10 or more copies? Ask for a bulk price', 'bookstore' ) . '</a></li>'; }
 	echo '</ul>';
 }, 45 );
@@ -193,6 +215,9 @@ add_filter( 'woocommerce_process_registration_errors', function ( $errors ) {
 /* ---------- Speed and feel ---------- */
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'bookstore-nav', get_stylesheet_directory_uri() . '/assets/nav.js', [], filemtime( get_stylesheet_directory() . '/assets/nav.js' ), [ 'in_footer' => true, 'strategy' => 'defer' ] );
+	wp_localize_script( 'bookstore-nav', 'bsPhone', [
+		'bad'    => __( 'Enter 10 digits starting with 09 (Ethio telecom) or 07 (Safaricom).', 'bookstore' ),
+	] );
 }, 30 );
 // Theme assets use versioned URLs, so browsers can keep them for a year.
 add_action( 'send_headers', function () {
@@ -278,18 +303,13 @@ add_action( 'wp_footer', function () {
 	?>
 	<div class="bs-drawer" id="bs-drawer" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Menu', 'bookstore' ); ?>" hidden>
 		<div class="bs-drawer-top">
-			<a class="bs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
+			<a class="bs-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bookstore_logo(); bloginfo( 'name' ); ?></a>
 			<button type="button" class="bs-drawer-close" aria-label="<?php esc_attr_e( 'Close menu', 'bookstore' ); ?>">
 				<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
 			</button>
 		</div>
 		<nav class="bs-drawer-links" aria-label="<?php esc_attr_e( 'Main', 'bookstore' ); ?>">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'bookstore' ); ?></a>
-			<?php foreach ( bookstore_nav_links() as $label => $url ) : ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
-			<a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Cart', 'bookstore' ); ?></a>
-			<?php if ( $me->exists() ) : ?>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'My orders', 'bookstore' ); ?></a>
-			<?php endif; ?>
+			<?php foreach ( bookstore_nav_links() as $label => $url ) : // the logo goes home, the cart is in the top bar, orders are in My account ?><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?>
 		</nav>
 		<div class="bs-drawer-foot">
 			<?php if ( $me->exists() ) : ?>
@@ -320,7 +340,8 @@ add_filter( 'woocommerce_account_menu_items', function ( $items ) {
 // Normalise an Ethiopian mobile number to +2519XXXXXXXX / +2517XXXXXXXX, or return '' if invalid.
 function bookstore_normalize_phone( $raw ) {
 	$d = preg_replace( '/[\s\-\(\)\.]/', '', (string) $raw );
-	if ( preg_match( '/^(?:\+?251|0)([79]\d{8})$/', $d, $m ) ) {
+	// Ethio telecom numbers start 09, Safaricom 07. The leading 0 or +251 may be left out.
+	if ( preg_match( '/^(?:\+?251|0)?([79]\d{8})$/', $d, $m ) ) {
 		return '+251' . $m[1];
 	}
 	return '';
@@ -346,7 +367,19 @@ add_filter( 'gettext', function ( $text, $original, $domain ) {
 	return $text;
 }, 10, 3 );
 
+// Which part of the details page is open or being saved: "delivery" or "account".
+function bookstore_account_section() {
+	// phpcs:ignore WordPress.Security.NonceVerification
+	return 'account' === ( $_POST['bs_section'] ?? $_GET['section'] ?? '' ) ? 'account' : 'delivery';
+}
+// An address can be saved before the customer has typed a name.
+add_filter( 'woocommerce_save_account_details_required_fields', function ( $fields ) {
+	if ( 'delivery' === bookstore_account_section() ) { unset( $fields['account_first_name'], $fields['account_last_name'] ); }
+	return $fields;
+} );
+
 add_action( 'woocommerce_save_account_details_errors', function ( $errors ) {
+	if ( 'delivery' !== bookstore_account_section() ) { return; }
 	// phpcs:ignore WordPress.Security.NonceVerification
 	$raw = isset( $_POST['bs_phone'] ) ? wp_unslash( $_POST['bs_phone'] ) : '';
 	if ( '' === trim( $raw ) ) {
@@ -368,14 +401,20 @@ add_filter( 'woocommerce_account_menu_items', function ( $items ) {
 	if ( isset( $items['edit-account'] ) ) { $items['edit-account'] = __( 'Profile', 'bookstore' ); }
 	return $items;
 }, 20 );
-add_filter( 'woocommerce_endpoint_edit-account_title', function () { return __( 'Profile', 'bookstore' ); } );
+add_filter( 'woocommerce_endpoint_edit-account_title', function () {
+	return 'account' === bookstore_account_section() ? __( 'Name and password', 'bookstore' ) : __( 'Delivery details', 'bookstore' );
+} );
 
 add_action( 'woocommerce_save_account_details_errors', function ( $errors ) {
 	// phpcs:disable WordPress.Security.NonceVerification
+	if ( 'delivery' !== bookstore_account_section() ) { return; }
 	$regions = WC()->countries->get_states( 'ET' );
 	$region  = isset( $_POST['bs_region'] ) ? wc_clean( wp_unslash( $_POST['bs_region'] ) ) : '';
 	if ( '' === $region || ! isset( $regions[ $region ] ) ) { $errors->add( 'bs_region', __( 'Please choose your region.', 'bookstore' ) ); }
-	if ( '' === trim( (string) ( $_POST['bs_city'] ?? '' ) ) ) { $errors->add( 'bs_city', __( 'Please enter your city or town.', 'bookstore' ) ); }
+	$city = trim( (string) wp_unslash( $_POST['bs_city'] ?? '' ) );
+	if ( 'AA' === $region ) {
+		if ( ! isset( bookstore_subcities()[ $city ] ) ) { $errors->add( 'bs_city', __( 'Choose your sub-city', 'bookstore' ) ); }
+	} elseif ( '' === $city ) { $errors->add( 'bs_city', __( 'Please enter your city or town.', 'bookstore' ) ); }
 	if ( '' === trim( (string) ( $_POST['bs_street'] ?? '' ) ) ) { $errors->add( 'bs_street', __( 'Please enter your area, street or landmark.', 'bookstore' ) ); }
 	// phpcs:enable
 } );
@@ -399,6 +438,10 @@ add_action( 'woocommerce_save_account_details', function ( $user_id ) {
 		'billing_email'       => sanitize_email( wp_unslash( $_POST['account_email'] ?? '' ) ),
 	);
 	if ( $phone ) { $meta['shipping_phone'] = $phone; }
+	// Saving "Name and password" must leave the saved address alone.
+	if ( 'account' === bookstore_account_section() ) {
+		unset( $meta['shipping_country'], $meta['shipping_state'], $meta['shipping_city'], $meta['shipping_address_1'], $meta['bs_delivery_note'] );
+	}
 	foreach ( $meta as $k => $v ) { update_user_meta( $user_id, $k, $v ); }
 	// Display name: first name plus last initial, shown in reviews ("Test U.").
 	if ( $first ) {
@@ -408,23 +451,8 @@ add_action( 'woocommerce_save_account_details', function ( $user_id ) {
 	// phpcs:enable
 }, 20 );
 
-// Cart: our own empty state replaces WooCommerce's notice; show where the order will be delivered.
+// Cart: our own empty state replaces WooCommerce's notice. The rest of the cart page is in inc/cart.php.
 add_action( 'init', function () { remove_action( 'woocommerce_cart_is_empty', 'wc_empty_cart_message', 10 ); } );
-add_action( 'woocommerce_cart_totals_after_shipping', function () {
-	$uid    = get_current_user_id();
-	$city   = $uid ? get_user_meta( $uid, 'shipping_city', true ) : '';
-	$code   = $uid ? get_user_meta( $uid, 'shipping_state', true ) : '';
-	$states = WC()->countries->get_states( 'ET' );
-	$place  = trim( $city . ( $code && isset( $states[ $code ] ) && $states[ $code ] !== $city ? ', ' . $states[ $code ] : '' ), ', ' );
-	$url    = wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) );
-	echo '<tr class="bs-deliver-to"><th>' . esc_html__( 'Deliver to', 'bookstore' ) . '</th><td>';
-	if ( $place ) {
-		echo esc_html( $place ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Change', 'bookstore' ) . '</a>';
-	} else {
-		echo '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Add your delivery address', 'bookstore' ) . '</a>';
-	}
-	echo '</td></tr>';
-} );
 
 // Cart and checkout always use the delivery address saved in the customer's Profile.
 add_action( 'template_redirect', function () {
@@ -449,9 +477,12 @@ add_filter( 'gettext', function ( $text, $original, $domain ) {
 	return $text;
 }, 10, 3 );
 
-add_action( 'woocommerce_after_cart_table', function () {
-	echo '<p class="bs-continue"><a href="' . esc_url( home_url( '/#books' ) ) . '">&larr; ' . esc_html__( 'Continue shopping', 'bookstore' ) . '</a></p>';
-} );
-
+require_once get_stylesheet_directory() . '/inc/lang.php';
 require_once get_stylesheet_directory() . '/inc/checkout.php';
 require_once get_stylesheet_directory() . '/inc/admin.php';
+require_once get_stylesheet_directory() . '/inc/bulk.php';
+require_once get_stylesheet_directory() . '/inc/payments.php';
+require_once get_stylesheet_directory() . '/inc/verify.php';
+require_once get_stylesheet_directory() . '/inc/admin-verify.php';
+require_once get_stylesheet_directory() . '/inc/account.php';
+require_once get_stylesheet_directory() . '/inc/cart.php';

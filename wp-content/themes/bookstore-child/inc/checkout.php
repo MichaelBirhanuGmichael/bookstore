@@ -33,11 +33,12 @@ add_filter( 'woocommerce_checkout_fields', function ( $f ) {
 	unset( $f['shipping']['shipping_first_name'], $f['shipping']['shipping_last_name'] );
 	// Region and city side by side, then the street or landmark.
 	$f['shipping']['shipping_state']['priority']     = 10;
-	$f['shipping']['shipping_state']['class']        = array( 'form-row-first' );
+	// "address-field" and "update_totals_on_change" make WooCommerce recalculate the delivery fee. Keep them.
+	$f['shipping']['shipping_state']['class']        = array( 'form-row-first', 'address-field', 'update_totals_on_change' );
 	$f['shipping']['shipping_city']['priority']      = 20;
-	$f['shipping']['shipping_city']['class']         = array( 'form-row-last' );
+	$f['shipping']['shipping_city']['class']         = array( 'form-row-last', 'address-field' );
 	$f['shipping']['shipping_address_1']['priority'] = 30;
-	$f['shipping']['shipping_address_1']['class']    = array( 'form-row-wide' );
+	$f['shipping']['shipping_address_1']['class']    = array( 'form-row-wide', 'address-field' );
 
 	// Courier note replaces WooCommerce's generic "Order notes".
 	$f['order']['order_comments']['label']       = __( 'Note for the courier (optional)', 'bookstore' );
@@ -45,6 +46,44 @@ add_filter( 'woocommerce_checkout_fields', function ( $f ) {
 	$f['order']['order_comments']['type']        = 'text';
 	return $f;
 }, 20 );
+
+/* In Addis Ababa people give their sub-city, not a town. Saved in English, so the author's pages stay readable. */
+function bookstore_subcities() {
+	return array(
+		'Addis Ketema'     => __( 'Addis Ketema', 'bookstore' ),
+		'Akaky Kaliti'     => __( 'Akaky Kaliti', 'bookstore' ),
+		'Arada'            => __( 'Arada', 'bookstore' ),
+		'Bole'             => __( 'Bole', 'bookstore' ),
+		'Gullele'          => __( 'Gullele', 'bookstore' ),
+		'Kirkos'           => __( 'Kirkos', 'bookstore' ),
+		'Kolfe Keranio'    => __( 'Kolfe Keranio', 'bookstore' ),
+		'Lemi Kura'        => __( 'Lemi Kura', 'bookstore' ),
+		'Lideta'           => __( 'Lideta', 'bookstore' ),
+		'Nifas Silk-Lafto' => __( 'Nifas Silk-Lafto', 'bookstore' ),
+		'Yeka'             => __( 'Yeka', 'bookstore' ),
+	);
+}
+add_action( 'wp_enqueue_scripts', function () {
+	wp_localize_script( 'bookstore-nav', 'bsPlace', array(
+		'city'    => __( 'City or town', 'bookstore' ),
+		'subcity' => __( 'Sub-city', 'bookstore' ),
+		'choose'  => __( 'Choose your sub-city', 'bookstore' ),
+		'list'    => bookstore_subcities(),
+		'none'    => __( 'Nothing found', 'bookstore' ),
+		// So that typing an English name finds a region in the Amharic list too.
+		'english' => array( 'AA' => 'Addis Ababa', 'DD' => 'Dire Dawa', 'AF' => 'Afar', 'AM' => 'Amhara', 'BG' => 'Benishangul-Gumuz', 'CE' => 'Central Ethiopia', 'GA' => 'Gambela', 'HA' => 'Harari', 'OR' => 'Oromia', 'SI' => 'Sidama', 'SO' => 'Somali', 'SE' => 'South Ethiopia', 'SW' => 'South West Ethiopia', 'TI' => 'Tigray' ),
+	) );
+	// The pages with lists get WooCommerce's searchable list.
+	if ( is_checkout() || is_account_page() || is_page( 'bulk-orders' ) ) {
+		wp_enqueue_script( 'selectWoo' );
+		wp_enqueue_style( 'select2' );
+	}
+}, 31 );
+add_action( 'woocommerce_after_checkout_validation', function ( $data, $errors ) {
+	if ( 'AA' === ( $data['shipping_state'] ?? '' ) && ! empty( $data['shipping_city'] ) && ! isset( bookstore_subcities()[ $data['shipping_city'] ] ) ) {
+		$errors->add( 'bs_subcity', __( 'Choose your sub-city', 'bookstore' ), array( 'id' => 'shipping_city' ) );
+	}
+}, 10, 2 );
 
 // Ethiopia: wording, and no postcode / second address line.
 add_filter( 'woocommerce_get_country_locale', function ( $l ) {

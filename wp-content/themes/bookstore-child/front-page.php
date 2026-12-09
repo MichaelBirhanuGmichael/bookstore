@@ -1,5 +1,5 @@
 <?php
-/** Home: Apple-style tiles. First book is the hero tile; the rest sit below in pairs. */
+/** Home: one wide tile per book (words on the left, cover on the right); a featured book comes first. */
 get_header();
 $books = wc_get_products( [ 'status' => 'publish', 'limit' => 12, 'orderby' => 'date', 'order' => 'DESC' ] );
 $feat = null; $rest = [];
@@ -10,7 +10,8 @@ function bs_tile( $b, $class ) { ?>
 	<article class="bs-tile <?php echo esc_attr( $class ); ?>">
 		<div class="bs-tile-text">
 			<h2><a href="<?php echo esc_url( $b->get_permalink() ); ?>"><?php echo esc_html( $b->get_name() ); ?></a></h2>
-			<p class="bs-tile-sub"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $b->get_description() ), 16 ) ); ?></p>
+			<?php if ( $b->get_short_description() ) : ?><p class="bs-tile-meta"><?php echo nl2br( esc_html( wp_strip_all_tags( $b->get_short_description() ) ) ); ?></p><?php endif; ?>
+			<?php if ( $b->get_description() ) : ?><p class="bs-tile-sub"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $b->get_description() ), 45 ) ); ?></p><?php endif; ?>
 			<p class="bs-tile-price"><?php echo wp_kses_post( $b->get_price_html() ); ?></p>
 			<div class="bs-tile-actions">
 				<a class="button" href="<?php echo esc_url( $b->get_permalink() ); ?>"><?php esc_html_e( 'Buy', 'bookstore' ); ?></a>
@@ -22,8 +23,7 @@ function bs_tile( $b, $class ) { ?>
 <?php } ?>
 <main id="main" class="site-main bs-home">
 	<div class="col-full" id="books">
-		<?php if ( $feat ) { bs_tile( $feat, 'is-hero' ); } ?>
-		<?php if ( $rest ) : ?><div class="bs-tile-row"><?php foreach ( $rest as $i => $b ) { bs_tile( $b, $i % 2 ? 'is-dark' : '' ); } ?></div><?php endif; ?>
+		<?php foreach ( array_filter( array_merge( [ $feat ], $rest ) ) as $b ) { bs_tile( $b, 'is-hero' ); } ?>
 
 		<section class="bs-author" id="author">
 			<h2><?php echo esc_html( sprintf( __( 'About %s', 'bookstore' ), bookstore_author() ) ); ?></h2>
@@ -32,7 +32,7 @@ function bs_tile( $b, $class ) { ?>
 
 		<ul class="bs-assure">
 			<li><strong><?php esc_html_e( 'Printed books', 'bookstore' ); ?></strong><?php esc_html_e( 'Real paper copies, packed and sent by the author.', 'bookstore' ); ?></li>
-			<li><strong><?php esc_html_e( 'Delivered to you', 'bookstore' ); ?></strong><?php esc_html_e( 'Fast delivery in Addis Ababa and to every region of Ethiopia.', 'bookstore' ); ?></li>
+			<li><strong><?php esc_html_e( 'Delivered to you', 'bookstore' ); ?></strong><?php esc_html_e( 'We deliver in Addis Ababa and to other parts of Ethiopia.', 'bookstore' ); ?></li>
 			<li><strong><?php esc_html_e( 'Track your order', 'bookstore' ); ?></strong><?php esc_html_e( 'Sign in to see your orders, delivery updates and saved addresses.', 'bookstore' ); ?></li>
 		</ul>
 
